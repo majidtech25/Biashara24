@@ -8,7 +8,7 @@ from ..services.report_services import revenue, daily_data, build, top_items, va
 from ..utils.helpers import business_today, date_window
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
-auth = require_roles("director")
+auth = require_roles("manager", "director")  # managers and directors both read the data
 
 @router.get("")
 def dashboard(day: date | None = None, db: Session = Depends(get_db), _=Depends(auth)):

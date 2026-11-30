@@ -8,6 +8,7 @@ import {PageHeader,Panel} from './LiveUI';
 import {useAuth} from '../auth/AuthContext';
 import {useLocation} from 'react-router-dom';
 import WaiterWorkspace from './WaiterWorkspace';
+import WaiterTill from './WaiterTill';
 import BillManagement from './BillManagement';
 import ManagerDashboard from './ManagerDashboard';
 import OrderBoard from './OrderBoard';
@@ -32,6 +33,7 @@ export default function RolePage({id}){
  if(id==='refunds')return <Refunds/>;
  if(id==='settings')return <BusinessSettings/>;
  if(id==='printer-recovery')return <PrinterRecovery/>;
+ if(user.role==='waiter'&&id==='till')return <WaiterTill/>;
  if(user.role==='waiter')return <WaiterWorkspace key={location.pathname+location.search} page={id==='orders'?'bills':id}/>;
  if(['tables','bill-changes'].includes(id))return <BillManagement page={id}/>;
  if(previewModules[id])return <PreviewWorkspace key={id} page={id}/>;

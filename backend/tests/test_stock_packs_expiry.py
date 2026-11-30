@@ -42,10 +42,10 @@ def test_deliveries_in_packs_set_the_cost_per_stock_unit():
         now = stock(c, manager, flour)
         assert now['current_stock'] == 100 and now['cost_per_unit'] == 90
         # Counts can be entered in packs too.
-        director = login(c)
-        count = post(c, '/api/stock/documents', manager, {'kind': 'count', 'reference': uuid4().hex[:12], 'reason': 'Monthly count',
+        store = login(c, 'store@gmail.com', 'store123')
+        count = post(c, '/api/stock/documents', store, {'kind': 'count', 'reference': uuid4().hex[:12], 'reason': 'Monthly count',
                      'lines': [{'ingredient_id': flour['id'], 'quantity': 1.5, 'pack': '50 kg bag'}]})
-        assert post(c, f"/api/stock/documents/{count['id']}/post", director, {})['lines'][0]['delta'] == -25
+        assert post(c, f"/api/stock/documents/{count['id']}/post", manager, {})['lines'][0]['delta'] == -25
         # Unknown packs and prices on the wrong document are refused.
         r = c.post('/api/stock/documents', headers={**manager, 'Idempotency-Key': uuid4().hex}, json={'kind': 'receiving',
                    'reference': 'x', 'reason': 'Bad pack', 'lines': [{'ingredient_id': flour['id'], 'quantity': 1, 'pack': 'crate'}]})

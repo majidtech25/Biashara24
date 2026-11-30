@@ -30,7 +30,7 @@ def shrink(content: bytes):
 
 
 @router.post("/admin/menu-images/cleanup")
-def cleanup(db: Session = Depends(get_db), actor=Depends(require_roles("director"))):
+def cleanup(db: Session = Depends(get_db), actor=Depends(require_roles("manager", "director"))):
     """Remove uploaded photos no menu item uses (for example, photos replaced by newer ones).
     Photos uploaded in the last day are kept, in case a menu item is still being edited."""
     from datetime import datetime, timedelta

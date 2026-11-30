@@ -18,7 +18,8 @@ def _user(c, director, role, branch_id):
 
 def test_branches_keep_records_separate():
     with TestClient(app) as c:
-        director = login(c)
+        # The director (owner) sets up branches and their managers; managers add their own staff (Majid, 2026-11-30).
+        director = login(c, "director@gmail.com", "director123")
         main_manager = login(c, "manager@gmail.com", "manager123")
         main_waiter = login(c, "waiter@gmail.com", "waiter123")
         code = "B" + uuid4().hex[:6]
@@ -28,14 +29,16 @@ def test_branches_keep_records_separate():
         try:
             assert c.post("/api/branches", headers=main_manager, json={"name": "Nope", "code": "NOPE"}).status_code == 403
             manager = _user(c, director, "manager", branch["id"])
-            waiter = _user(c, director, "waiter", branch["id"])
-            cashier = _user(c, director, "cashier", branch["id"])
+            waiter = _user(c, manager, "waiter", branch["id"])
+            cashier = _user(c, manager, "cashier", branch["id"])
+            assert c.post("/api/admin/users", headers=director, json={"username": "x-" + uuid4().hex[:8], "password": "Password123!",
+                                                                    "role": "waiter", "branch_id": branch["id"]}).status_code == 403
             # Managers cannot place staff in another branch.
             r = c.post("/api/admin/users", headers=manager, json={"username": "x-" + uuid4().hex[:8], "password": "Password123!",
                                                                  "role": "waiter", "branch_id": 1})
             assert r.status_code == 403
-            # With two active branches, a director working across all of them must choose one.
-            assert c.post("/api/tables", headers=director, json={"number": 9001}).status_code == 400
+            # Apart from branches and managers, the director only reads.
+            assert c.post("/api/tables", headers=director, json={"number": 9001}).status_code == 403
             in_branch = {**director, "X-Branch-Id": str(branch["id"])}
 
             # Table numbers only need to be unique within a branch.
@@ -46,7 +49,7 @@ def test_branches_keep_records_separate():
             table = r.json()["id"]
             assert table not in {t["id"] for t in c.get("/api/tables", headers=main_manager).json()}
 
-            item = new_menu(c, in_branch, 250)  # one shared menu
+            item = new_menu(c, manager, 250)  # one shared menu
             assert item["id"] in {m["id"] for m in c.get("/api/menu", headers=waiter).json()}
             r = c.post("/api/orders", headers={**waiter, "Idempotency-Key": uuid4().hex},
                        json={"table_id": table, "items": [{"menu_item_id": item["id"], "quantity": 2}]})
@@ -89,7 +92,7 @@ def test_branches_keep_records_separate():
             main_stock = c.get("/api/stock/ingredients", headers=main_manager).json()
             assert [i["name"] for i in main_stock].count(name) == 1
             bay = 9000 + int(uuid4().int % 900)
-            for headers in ({**director, "X-Branch-Id": "1"}, in_branch):
+            for headers in (main_manager, manager):
                 r = c.post("/api/carwash/bays", headers=headers, json={"bay_number": bay, "name": "Bay " + str(bay)})
                 assert r.status_code == 201, r.text
             assert [b["bay_number"] for b in c.get("/api/carwash/bays", headers=in_branch).json()].count(bay) == 1
@@ -108,7 +111,7 @@ def test_branches_keep_records_separate():
 
 def test_last_active_branch_cannot_be_deactivated():
     with TestClient(app) as c:
-        director = login(c)
+        director = login(c, "director@gmail.com", "director123")
         active = [b for b in c.get("/api/branches", headers=director).json() if b["is_active"]]
         assert len(active) == 1
         assert c.put(f"/api/branches/{active[0]['id']}", headers=director, json={"is_active": False}).status_code == 400

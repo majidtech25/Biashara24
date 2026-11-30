@@ -259,7 +259,7 @@ def post_document(identity: int, db: Session = Depends(get_db), user=Depends(sto
         db.commit()
         return document_out(row)
     if row.kind == 'count' and (user.role not in ('manager', 'director') or user.id == row.created_by):
-        raise HTTPException(403, 'A different manager or director must approve this count.')
+        raise HTTPException(403, 'A manager who did not do the count must approve it.')
     posted = []
     for item in row.lines:
         ingredient = db.scalar(select(Ingredient).where(Ingredient.id == item['ingredient_id']).with_for_update())

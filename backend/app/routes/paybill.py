@@ -99,7 +99,7 @@ def payments(status: str | None = None, q: str | None = None, db: Session = Depe
 
 
 @router.post("/register")
-def register(db: Session = Depends(get_db), user: User = Depends(require_roles("director"))):
+def register(db: Session = Depends(get_db), user: User = Depends(require_roles("manager"))):
     """Tell Safaricom where to send Paybill payments (once in production)."""
     if not mpesa.enabled():
         raise HTTPException(503, "Set the M-Pesa keys, Paybill number, public address and callback token first.")

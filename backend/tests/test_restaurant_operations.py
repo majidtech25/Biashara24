@@ -66,14 +66,16 @@ def test_opening_to_closing_day_and_stock_policy():
 def test_receiving_count_review_and_preparation_department_access():
     with TestClient(app) as c:
         manager = login(c, 'manager@gmail.com', 'manager123')
-        director = login(c)
+        store = login(c, 'store@gmail.com', 'store123')
         ingredient = post(c, '/api/stock/ingredients', manager, {'name': uuid4().hex, 'unit': 'kg', 'min_level': 0})
         doc = post(c, '/api/stock/documents', manager, {'kind': 'receiving', 'reference': uuid4().hex, 'reason': 'Supplier delivery', 'lines': [{'ingredient_id': ingredient['id'], 'quantity': 12}]})
         posted = post(c, f"/api/stock/documents/{doc['id']}/post", manager, {})
         assert post(c, f"/api/stock/documents/{doc['id']}/post", manager, {}) == posted
-        count = post(c, '/api/stock/documents', manager, {'kind': 'count', 'reference': uuid4().hex, 'reason': 'Closing stock count', 'lines': [{'ingredient_id': ingredient['id'], 'quantity': 11}]})
-        assert c.post(f"/api/stock/documents/{count['id']}/post", headers=manager).status_code == 403
-        assert post(c, f"/api/stock/documents/{count['id']}/post", director, {})['lines'][0]['delta'] == -1
+        # The store manager counts; a manager who did not count approves it. The director only reads.
+        count = post(c, '/api/stock/documents', store, {'kind': 'count', 'reference': uuid4().hex, 'reason': 'Closing stock count', 'lines': [{'ingredient_id': ingredient['id'], 'quantity': 11}]})
+        assert c.post(f"/api/stock/documents/{count['id']}/post", headers=store).status_code == 403
+        assert c.post(f"/api/stock/documents/{count['id']}/post", headers=login(c, 'director@gmail.com', 'director123')).status_code == 403
+        assert post(c, f"/api/stock/documents/{count['id']}/post", manager, {})['lines'][0]['delta'] == -1
         # There is no kitchen account any more (Majid, 2026-11-25).
         menu = new_menu(c, manager)
         r = c.post('/api/admin/users', headers=manager, json={'username': uuid4().hex + '@example.com', 'password': 'Kitchen123!', 'role': 'kitchen', 'department_id': menu['department_id']})

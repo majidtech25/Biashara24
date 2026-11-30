@@ -12,7 +12,7 @@ from app.database import SessionLocal
 from app.models import Order, Ingredient, AuditLog
 from app.migrations import upgrade
 
-def login(c, email="director@gmail.com", password="director123"):
+def login(c, email="manager@gmail.com", password="manager123"):  # managers make changes; directors only read
     response=c.post("/auth/login",json={"username":email,"password":password})
     assert response.status_code==200,response.text
     return {"Authorization":"Bearer "+response.json()["access_token"]}

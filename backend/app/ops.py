@@ -23,14 +23,15 @@ def main():
     sub=parser.add_subparsers(dest="command",required=True)
     for name in ("backup","restore"):
         p=sub.add_parser(name);p.add_argument("source");p.add_argument("destination")
-    sub.add_parser("create-admin")
+    admin=sub.add_parser("create-admin",help="Create the owner's director account; the director then creates the managers")
+    admin.add_argument("--role",choices=("director","manager"),default="director",help="a manager is placed in the first open branch")
     args=parser.parse_args()
     if args.command in ("backup","restore"):
         print(copy_database(args.source,args.destination));return
     from sqlalchemy import select
     from .database import engine,SessionLocal
     from .migrations import upgrade
-    from .models import User
+    from .models import Branch,User
     from .middleware.auth import hash_password
     upgrade(engine)
     username=input("Admin email: ").strip().lower()
@@ -39,8 +40,11 @@ def main():
     if password!=getpass.getpass("Confirm password: "): raise ValueError("Passwords do not match")
     with SessionLocal() as db:
         if db.scalar(select(User).where(User.username==username)): raise ValueError("Account already exists")
-        db.add(User(username=username,password_hash=hash_password(password),role="director",full_name="Director"))
+        # Managers work in a branch; a director with no branch reads every branch.
+        branch=None if args.role=="director" else db.scalar(select(Branch).where(Branch.is_active.is_(True)).order_by(Branch.id))
+        if args.role=="manager" and branch is None: raise ValueError("No open branch found")
+        db.add(User(username=username,password_hash=hash_password(password),role=args.role,full_name=args.role.title(),branch_id=branch.id if branch else None))
         db.commit()
-    print("Director account created.")
+    print(f"{args.role.title()} account created.")
 
 if __name__=="__main__": main()

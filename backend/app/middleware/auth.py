@@ -16,6 +16,10 @@ bearer = HTTPBearer(auto_error=False)
 settings = get_settings()
 
 def hash_password(value: str) -> str: return pwd.hash(value)
+def pin_lookup(pin: str) -> str:
+    """Keyed hash of a till PIN. PINs must be unique, so they are looked up by this value, never stored as typed."""
+    import hashlib, hmac
+    return hmac.new(settings.secret_key.encode(), b"till-pin:" + pin.encode(), hashlib.sha256).hexdigest()
 def verify_password(value: str, hashed: str) -> bool: return pwd.verify(value, hashed)
 
 def create_token(user: User, token_type: str = "access") -> str:
@@ -44,8 +48,15 @@ def current_user(request: Request, credentials: HTTPAuthorizationCredentials = D
     apply_scope(db, user, request.headers.get("X-Branch-Id"))
     return user
 
-def require_roles(*roles: str) -> Callable:
-    def dependency(user: User = Depends(current_user)) -> User:
+READ_ONLY_ROLES = {"director"}  # the director (owner) reads everything (Majid, 2026-11-30)
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+def require_roles(*roles: str, owner_setup: bool = False) -> Callable:
+    """Allow these roles. Directors may only read, except on owner setup routes
+    (manager accounts and branches), since the owner onboards the managers."""
+    def dependency(request: Request, user: User = Depends(current_user)) -> User:
         if user.role not in roles: raise HTTPException(status_code=403, detail="Insufficient permissions")
+        if user.role in READ_ONLY_ROLES and request.method not in SAFE_METHODS and not owner_setup:
+            raise HTTPException(status_code=403, detail="Directors have read-only access. Ask a manager to make this change.")
         return user
     return dependency

@@ -16,6 +16,8 @@ class LoginIn(BaseModel):
     username: str
     password: str
     role: Role | None = None
+class PinLoginIn(BaseModel):
+    pin: str = Field(pattern=r"^[0-9]{4,6}$")
 class RefreshIn(BaseModel): refresh_token: str
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=80)
@@ -24,6 +26,7 @@ class UserCreate(BaseModel):
     full_name: str | None = None
     department_id: int | None = None
     branch_id: int | None = None
+    pin: str | None = Field(default=None, pattern=r"^[0-9]{4,6}$")  # waiters only: 4-6 digits for the till
 class UserUpdate(BaseModel):
     department_id: int | None = None
     branch_id: int | None = None
@@ -31,6 +34,7 @@ class UserUpdate(BaseModel):
     role: Role | None = None
     active: bool | None = None
     password: str | None = Field(default=None, min_length=8, max_length=128)
+    pin: str | None = Field(default=None, pattern=r"^([0-9]{4,6})?$")  # "" removes the PIN
 
 class MenuDetails(BaseModel):
     description: str | None = Field(default=None, max_length=500)

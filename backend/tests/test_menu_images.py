@@ -49,8 +49,8 @@ def test_unused_old_photos_can_be_removed():
             for url in (used, unused_old):
                 db.get(MenuImage, url.rsplit("/", 1)[-1]).created_at = datetime.utcnow() - timedelta(days=3)
             db.commit()
-        assert c.post("/api/admin/menu-images/cleanup", headers=manager).status_code == 403
-        r = c.post("/api/admin/menu-images/cleanup", headers=director)
+        assert c.post("/api/admin/menu-images/cleanup", headers=login(c, "director@gmail.com", "director123")).status_code == 403  # directors only read
+        r = c.post("/api/admin/menu-images/cleanup", headers=manager)
         assert r.status_code == 200 and r.json()["removed"] >= 1
         assert c.get(used).status_code == 200
         assert c.get(unused_old).status_code == 404
