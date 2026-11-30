@@ -3,7 +3,7 @@ import {
   Building2, ScrollText, Bell, Settings, ChefHat, UtensilsCrossed, Printer,
   Receipt, WalletCards, ClipboardCheck, Truck, SlidersHorizontal, BookOpen,
   History, PackageSearch, Warehouse, CircleDollarSign, ListChecks, Wrench,
-  UserRoundCheck, Gauge, FileBarChart
+  UserRoundCheck, Gauge, FileBarChart, MonitorSmartphone
 } from 'lucide-react';
 
 export const roles = {
@@ -65,7 +65,7 @@ export const roles = {
   waiter: {
     label: 'Waiter',
     extraPages: ['orders'],
-    nav: [['bills', 'My bills', Receipt], ['new-order', 'New order', ShoppingBag], ['history', 'History', History],['notifications','Notifications',Bell]]
+    nav: [['till', 'Till', MonitorSmartphone], ['bills', 'My bills', Receipt], ['new-order', 'New order', ShoppingBag], ['history', 'History', History],['notifications','Notifications',Bell]]
   },
   carwash_manager: {
     label: 'Car Wash Manager',

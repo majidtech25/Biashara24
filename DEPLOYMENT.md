@@ -62,14 +62,18 @@ sudo docker compose ps
 The first build takes a few minutes. When `backend` shows `healthy`, open `https://<your domain>/ready`.
 It should show `"status":"ready"`.
 
-## 5. Create the first director account
+## 5. Create the first manager account
 
 ```bash
 sudo docker compose exec backend python -m app.ops create-admin
 ```
 
-It asks for an email and a password of at least 12 characters. Sign in at `https://<your domain>/login`
-as **Director**, then create branches and staff accounts from the app.
+It asks for an email and a password of at least 12 characters, and creates a **manager** in the main branch.
+Sign in at `https://<your domain>/login`, then create branches and every other staff account from the app,
+including directors.
+
+Directors can only read: they see all branches, dashboards and reports, but cannot change anything.
+To create a director from the server instead, run `python -m app.ops create-admin --role director`.
 
 ## 6. Off-site backups
 

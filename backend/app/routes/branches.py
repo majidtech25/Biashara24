@@ -52,7 +52,7 @@ def list_branches(db: Session = Depends(get_db), user: User = Depends(current_us
 
 
 @router.post("", status_code=201)
-def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User = Depends(director)):
+def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User = Depends(manager)):
     code = data.code.upper()
     if db.scalar(select(Branch).where((Branch.name == data.name) | (Branch.code == code))):
         raise HTTPException(409, "A branch with this name or code already exists")
@@ -65,7 +65,7 @@ def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User
 
 
 @router.put("/{branch_id}")
-def update_branch(branch_id: int, data: BranchUpdate, db: Session = Depends(get_db), actor: User = Depends(director)):
+def update_branch(branch_id: int, data: BranchUpdate, db: Session = Depends(get_db), actor: User = Depends(manager)):
     branch = db.get(Branch, branch_id)
     if not branch:
         raise HTTPException(404, "Branch not found")

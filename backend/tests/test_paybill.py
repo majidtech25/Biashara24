@@ -161,9 +161,9 @@ def test_car_wash_paid_by_paybill(daraja):
 
 def test_registering_addresses_with_safaricom(daraja):
     with TestClient(app) as c:
-        director, manager = login(c), login(c, "manager@gmail.com", "manager123")
-        assert c.post("/api/paybill/register", headers=manager).status_code == 403
-        r = c.post("/api/paybill/register", headers=director)
+        director, manager = login(c, "director@gmail.com", "director123"), login(c, "manager@gmail.com", "manager123")
+        assert c.post("/api/paybill/register", headers=director).status_code == 403  # directors only read
+        r = c.post("/api/paybill/register", headers=manager)
         assert r.status_code == 200, r.text
         body = daraja.bodies("registerurl")[-1]
         assert body["ShortCode"] == "600996" and body["ResponseType"] == "Completed"

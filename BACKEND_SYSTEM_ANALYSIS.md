@@ -42,7 +42,7 @@ Order creation/addition uses server menu prices, line price/tax snapshots, idemp
 | VAT and receipts | Fixed 16% inclusive VAT; Decimal extraction/rounding; line tax snapshots; total remains entered gross price; receipt identifiers | Durable complete receipt/invoice snapshot; tax period summaries; extensible tax codes; credit notes; eTIMS integration |
 | Stock | Ingredients; opening stock; manual add/adjust/deduct; insufficient-stock rejection; compare-and-update conflict checks; movement ledger; low-stock queries; usage summary | Recipes/BOM, unit conversion, automated usage, receiving documents, suppliers/purchase orders, inventory count approval, expiry/batches, wastage categories and food cost accounting |
 | Reports | Daily/weekly/monthly confirmed receipts; restaurant/carwash comparison; payment-method totals; top items; current stock alerts; CSV/PDF exports; Nairobi business-day windows | Gross/net/VAT breakdowns; margins/cost of goods; refunds/discount reporting; cashier/shift reconciliation; kitchen timings; waiter performance; branches; scheduled reporting |
-| Audit | Actor/IP/time and before/after values for selected bill, stock, payment and wash actions; director read access | Coverage for user/menu/category/department/printer administration and auth activity; search/date filters/pagination beyond latest 200; stronger retention/tamper controls |
+| Audit | Actor/IP/time and before/after values for selected bill, stock, payment and wash actions; manager and director read access | Coverage for user/menu/category/department/printer administration and auth activity; search/date filters/pagination beyond latest 200; stronger retention/tamper controls |
 | Notifications/settings | Frontend designs/previews | Persistent notification records/read states, event triggers, branch/business settings, branding/receipt settings APIs |
 | Car wash | Bays/services create/list; transactions; service-price checks; manual cashless confirmation; history and summaries | Bay occupancy/reservation, attendant assignment, wash lifecycle separate from payment, edit/deactivate APIs, duplicate receipt protection, retry idempotency |
 | Operations | Health response; configurable CORS; production secret validation; development-only seed creation; additive SQLite migrations with backup; backup/restore utility with integrity check | Database readiness checks, scheduled/offsite backups, restore drills, migration tooling for existing PostgreSQL, monitoring/alerts, deployment/runbooks and capacity testing |
@@ -51,7 +51,7 @@ Sources: [orders](backend/app/routes/orders.py), [bill workflow](backend/app/ser
 
 ## 3. What currently works from end to end
 
-1. A manager/director creates staff, categories, departments, menu items and tables.
+1. A manager creates staff, categories, departments, menu items and tables. Directors only read (every write by a director is refused with 403).
 2. A waiter selects an active free table and sends menu item IDs/quantities. The server validates availability, calculates prices, reserves the table and saves the bill/batch/submission key atomically.
 3. The server routes the batch to configured department printers after commit. A missing or failing printer does not erase the order. An uncertain request retry retrieves the existing bill without printing the batch again.
 4. The waiter can add items to the same bill using its version and a new idempotency key. Old prices and original opening time remain intact; additions create separate batches.

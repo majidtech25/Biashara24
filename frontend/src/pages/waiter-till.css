@@ -1,0 +1,90 @@
+/* Waiter till: laid out like the restaurant's current till (bill left, tiles right, big touch buttons). */
+.app.till-mode{display:block}
+.app.till-mode .sidebar,.app.till-mode main>header,.app.till-mode main>footer,.app.till-mode .workspace-tools,.app.till-mode .mobile-menu{display:none}
+.app.till-mode main{margin:0;padding:0;min-height:100vh}
+.app.till-mode .workspace{padding:0;max-width:none}
+
+.till{display:grid;grid-template-columns:minmax(420px,44%) 1fr;min-height:100vh;background:#eef1f4;font-size:15px;color:#13202b}
+.till button{font:inherit;cursor:pointer}
+.till button:disabled{cursor:not-allowed;opacity:.45}
+
+.till-bill{min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px;background:#f8fafc;border-right:2px solid #c9d2dc}
+.till-bill-top{display:flex;gap:12px;justify-content:space-between}
+.till-facts{margin:0;display:grid;gap:4px;flex:1}
+.till-facts div{display:grid;grid-template-columns:92px 1fr;align-items:center}
+.till-facts dt{font-weight:700;color:#2c4a8a;font-size:13px}
+.till-facts dd{margin:0;background:#fff;border:1px solid #c9d2dc;padding:4px 8px;min-height:30px;font-weight:600}
+.till-date{color:#c62828}
+.till-field-button{width:100%;text-align:left;background:#fff7d6;border:1px dashed #b38b00;padding:2px 6px;font-weight:700}
+.till-qty{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.till-keep{font-weight:700;color:#2c4a8a;display:flex;gap:6px;align-items:center;font-size:14px}
+.till-qty-buttons{display:flex;gap:8px}
+.till-qty-buttons button{width:64px;height:56px;border:1px solid #a8b4c0;border-radius:6px;background:linear-gradient(#fdfdf5,#e5e8d8);display:grid;place-items:center}
+.till-qty-buttons button:nth-child(1) svg{color:#2e8b2e}.till-qty-buttons button:nth-child(2) svg{color:#c62828}.till-qty-buttons button:nth-child(3) svg{color:#c62828}
+
+.till-lines{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:#fff;border:1px solid #c9d2dc;font-size:14px}
+.till-lines th{background:#e3e8ee;text-align:left;padding:6px 8px;border-bottom:1px solid #c9d2dc}
+.till-lines th:nth-child(2),.till-lines td:nth-child(2){width:52px}.till-lines th:nth-child(3),.till-lines td:nth-child(3),.till-lines th:nth-child(4),.till-lines td:nth-child(4){width:96px}
+.till-lines td:first-child{overflow:hidden;text-overflow:ellipsis}
+.till-lines th:not(:first-child),.till-lines td:not(:first-child){text-align:right;white-space:nowrap}
+.till-lines td{padding:8px;border-bottom:1px solid #eef1f4}
+.till-lines tr{cursor:pointer}
+.till-lines tr.selected td{background:#1f4fbf;color:#fff}
+.till-empty,.till-hint{color:#5d6b7a;margin:6px 0}
+.till-notes{margin:0;background:#fff7d6;padding:6px 8px;border-radius:4px}
+.till-totals{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-top:auto}
+.till-totals output{display:inline-block;min-width:110px;background:#fff;border:1px solid #c9d2dc;padding:4px 8px;text-align:right;margin-left:6px}
+.till-message{margin:0;padding:8px 10px;border-radius:4px;font-weight:600}
+.till-message.ok{background:#e3f4e3;color:#1d5e1d}.till-message.error{background:#fde7e7;color:#9b1c1c}
+
+.till-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.till-actions>button,.till-actions>a{min-height:62px;border:1px solid #a8b4c0;border-radius:6px;background:linear-gradient(#fdfdfd,#e4e8ec);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;color:#13202b;text-decoration:none;text-align:center;padding:4px 6px}
+.till-actions svg{width:22px;height:22px;flex-shrink:0}
+.till-actions .till-send svg{color:#c62828}
+.till-actions .till-clear svg{color:#c62828}
+
+.till-menu{display:flex;flex-direction:column;gap:12px;padding:14px;min-width:0}
+.till-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+.till-categories button{min-height:72px;border:0;border-radius:2px;background:var(--tile);color:#fff;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.3px;padding:6px;text-shadow:0 1px 1px #0005}
+.till-categories button[aria-pressed=true]{outline:4px solid #13202b;outline-offset:-4px}
+.till-search{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #1f4fbf;border-radius:6px;padding:4px 10px}
+.till-search input{flex:1;border:0;font-size:18px;padding:8px 0;outline:none}
+.till-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;align-content:start}
+.till-item{position:relative;min-height:88px;border:2px solid var(--tile);border-radius:4px;background:color-mix(in srgb,var(--tile) 14%,#fff);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left}
+.till-item:active{transform:scale(.98)}
+.till-item-name{font-weight:700;text-transform:uppercase;font-size:13px;line-height:1.25}
+.till-item-price{font-weight:600;color:#3a4652}
+.till-item-count{position:absolute;top:6px;right:6px;background:var(--tile);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.till-status{margin-top:auto;color:#3a4652;font-weight:600}
+
+.till-sheet-backdrop{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:50;padding:16px}
+.till-sheet{background:#fff;border-radius:10px;padding:18px;width:min(720px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.till-sheet-head{display:flex;justify-content:space-between;align-items:center}
+.till-sheet-head h2{margin:0;font-size:22px}
+.till-tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.till-tables button{min-height:84px;border:2px solid #1fb3a3;border-radius:6px;background:#e9f8f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.till-tables button strong{font-size:26px}
+.till-tables button.selected{background:#1fb3a3;color:#fff}
+.till-tables button:disabled{border-color:#c9d2dc;background:#f1f3f5}
+.till-bill-list{display:grid;gap:6px}
+.till-bill-list button{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;min-height:56px;padding:8px 12px;border:1px solid #c9d2dc;border-radius:6px;background:#f8fafc;text-align:left}
+.till-bill-list button small{grid-column:1/-1;color:#9b1c1c}
+.till-notes-input{min-height:140px;font-size:17px;padding:10px}
+.till-customer{display:grid;gap:4px;font-weight:600}
+.till-customer input{font-size:17px;padding:8px}
+.till-print-lines{list-style:none;margin:0;padding:0}
+.till-print-lines li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #c9d2dc}
+.till-print-total{display:flex;justify-content:space-between;font-size:18px}
+.till-print-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.till-split{display:grid;gap:6px}
+.till-split-row{display:grid;grid-template-columns:1fr 56px 40px 56px;gap:6px;align-items:center}
+.till-split-row button{height:48px;border:1px solid #a8b4c0;border-radius:6px;background:#f1f3f5;display:grid;place-items:center}
+.till-split-row output{text-align:center;font-weight:800;font-size:18px}
+
+@media(max-width:900px){
+ .till{grid-template-columns:1fr}
+ .till-bill{border-right:0;border-bottom:2px solid #c9d2dc;order:2}
+ .till-menu{order:1}
+ .till-actions{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.till-item:active{transform:none}}

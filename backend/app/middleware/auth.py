@@ -44,8 +44,13 @@ def current_user(request: Request, credentials: HTTPAuthorizationCredentials = D
     apply_scope(db, user, request.headers.get("X-Branch-Id"))
     return user
 
+READ_ONLY_ROLES = {"director"}  # directors only read (Majid, 2026-11-30); managers make the changes
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
 def require_roles(*roles: str) -> Callable:
-    def dependency(user: User = Depends(current_user)) -> User:
+    def dependency(request: Request, user: User = Depends(current_user)) -> User:
         if user.role not in roles: raise HTTPException(status_code=403, detail="Insufficient permissions")
+        if user.role in READ_ONLY_ROLES and request.method not in SAFE_METHODS:
+            raise HTTPException(status_code=403, detail="Directors have read-only access. Ask a manager to make this change.")
         return user
     return dependency

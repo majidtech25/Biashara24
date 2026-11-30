@@ -51,7 +51,7 @@ def departments(db:Session=Depends(get_db),actor=Depends(manager)):
     return [{"id":x.id,"name":x.name,"printer_ip":x.printer_ip,"printer_port":x.printer_port,"is_active":x.is_active} for x in db.scalars(select(Department)).all()]
 
 @router.get("/audit-logs")
-def audits(db:Session=Depends(get_db),_=Depends(director)):
+def audits(db:Session=Depends(get_db),_=Depends(manager)):
     return [{"id":x.id,"user_id":x.user_id,"action":x.action,"module":x.module,"entity_id":x.entity_id,"old_values":x.old_values,"new_values":x.new_values,"timestamp":x.timestamp} for x in db.scalars(select(AuditLog).order_by(AuditLog.id.desc()).limit(200)).all()]
 
 @router.get("/users")
@@ -61,18 +61,15 @@ def users(db:Session=Depends(get_db),actor=Depends(manager)):
     return [user_dict(x) for x in db.scalars(query).all()]
 
 def staff_branch(db,actor,role,requested,current=None):
-    """Branch for a staff account. Directors may have none (all branches)."""
-    if actor.role!="director":
-        if requested is not None and requested!=actor.branch_id:raise HTTPException(403,"Only a director can assign staff to another branch")
-        return actor.branch_id if current is None else current
+    """Branch for a staff account. Managers may place staff in any branch; directors may have none (they read all branches)."""
     if requested is not None:
         if not db.get(Branch,requested):raise HTTPException(400,"Branch not found")
         return requested
     if role=="director":return current
-    return current if current is not None else require_branch(db)
+    if current is not None:return current
+    return actor.branch_id if actor.branch_id is not None else require_branch(db)
 @router.post("/users",status_code=201)
 def create_user(data:UserCreate,db:Session=Depends(get_db),actor:User=Depends(manager)):
-    if actor.role != "director" and data.role in {"director", "manager"}:raise HTTPException(403,"Only a director can assign management roles")
     if db.scalar(select(User).where(User.username==data.username)):raise HTTPException(409,"Username already exists")
     if data.department_id and not db.get(Department, data.department_id): raise HTTPException(400, 'Department not found')
     branch_id=staff_branch(db,actor,data.role,data.branch_id)
@@ -81,11 +78,11 @@ def create_user(data:UserCreate,db:Session=Depends(get_db),actor:User=Depends(ma
 def update_user(user_id:int,data:UserUpdate,db:Session=Depends(get_db),actor:User=Depends(manager)):
     x=db.get(User,user_id)
     if not x or (isinstance(scope(db),int) and x.branch_id!=scope(db)):raise HTTPException(404,"User not found")
-    if actor.role != "director" and (x.role in {"director", "manager"} or data.role in {"director", "manager"}):raise HTTPException(403,"Only a director can change management accounts")
+    if x.id==actor.id and data.role is not None and data.role!=x.role:raise HTTPException(403,"You cannot change your own role")
     before=user_dict(x)
     values=data.model_dump(exclude_unset=True);password=values.pop("password",None)
     if "branch_id" in values:
-        values["branch_id"]=staff_branch(db,actor,values.get("role",x.role),values["branch_id"],x.branch_id) if values["branch_id"] is not None else (None if actor.role=="director" and values.get("role",x.role)=="director" else x.branch_id)
+        values["branch_id"]=staff_branch(db,actor,values.get("role",x.role),values["branch_id"],x.branch_id) if values["branch_id"] is not None else (None if values.get("role",x.role)=="director" else x.branch_id)
         if values["branch_id"]!=x.branch_id:x.token_version+=1
     department_id=values.get('department_id',x.department_id)
     if department_id and not db.get(Department,department_id): raise HTTPException(400, 'Department not found')

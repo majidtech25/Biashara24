@@ -27,7 +27,7 @@ def seed():
                 import logging
                 logging.getLogger("biashara360").error(
                     "Deactivated accounts still using their default development password: %s. "
-                    "Create a director with 'python -m app.ops create-admin', then set new passwords "
+                    "Create a manager with 'python -m app.ops create-admin', then set new passwords "
                     "for these accounts in staff administration before reactivating them.", ", ".join(disabled))
         for name in ("Food","Drinks"):
             if not db.scalar(select(Category).where(Category.name==name)):db.add(Category(name=name))

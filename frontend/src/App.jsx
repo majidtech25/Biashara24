@@ -24,7 +24,7 @@ function Workspace({role}){
   const workspaceTools=roleData.sidebarLinks?roleData.nav.filter(([id])=>!roleData.sidebarLinks.includes(id)):[];
   useEffect(()=>{setSidebar(false)},[location.pathname]);
   useEffect(()=>{if(state.toast){const timer=setTimeout(()=>dispatch({type:'CLEAR_TOAST'}),4000);return()=>clearTimeout(timer)}},[state.toast,dispatch]);
-  return <div className={`app workspace-${role} ${role==='manager'&&location.pathname==='/manager/manager-dashboard'?'manager-overview-layout':''}`}>
+  return <div className={`app workspace-${role} ${role==='manager'&&location.pathname==='/manager/manager-dashboard'?'manager-overview-layout':''} ${location.pathname==='/waiter/till'?'till-mode':''}`}>
     <aside className={`sidebar ${sidebar?'open':''}`}>
       <div className="brand"><div><strong>Biashara<span>360</span></strong><small>{roleData.label.toUpperCase()}</small></div><button className="mobile-close" aria-label="Close navigation" onClick={()=>setSidebar(false)}><X/></button></div>
       <nav aria-label="Main navigation">{sidebarLinks.map(([id,label,Icon])=><NavLink key={id} to={`/${role}/${id}`}><Icon/><span>{label}</span></NavLink>)}</nav>
@@ -32,7 +32,7 @@ function Workspace({role}){
     </aside>
     {sidebar&&<button className="scrim" onClick={()=>setSidebar(false)} aria-label="Close navigation"/>}
     <main>
-      <header><button className="mobile-menu" aria-label="Open navigation" onClick={()=>setSidebar(true)}><Menu/></button><div className="branch-heading"><BranchPicker/><small>Restaurant <span>|</span> Car Wash{branch.current?.address?<><span>|</span> {branch.current.address}</>:null}</small></div><div className="header-actions"><span className="demo-label">Live business data</span>{notificationPage&&<NavLink className="icon-button notice" aria-label="View notifications" to={`/${role}/${notificationPage[0]}`}><Bell/><i/></NavLink>}<div className="profile-avatar">{(user.full_name||user.username).charAt(0).toUpperCase()}</div><span>{user.full_name||user.username}</span></div></header>
+      <header><button className="mobile-menu" aria-label="Open navigation" onClick={()=>setSidebar(true)}><Menu/></button><div className="branch-heading"><BranchPicker/><small>Restaurant <span>|</span> Car Wash{branch.current?.address?<><span>|</span> {branch.current.address}</>:null}</small></div><div className="header-actions"><span className="demo-label">{role==='director'?'Read-only access':'Live business data'}</span>{notificationPage&&<NavLink className="icon-button notice" aria-label="View notifications" to={`/${role}/${notificationPage[0]}`}><Bell/><i/></NavLink>}<div className="profile-avatar">{(user.full_name||user.username).charAt(0).toUpperCase()}</div><span>{user.full_name||user.username}</span></div></header>
       <div className="workspace">
         {['manager','director'].includes(role)&&location.pathname!=='/manager/manager-dashboard'&&<nav className="live-actions" aria-label="Bill management"><NavLink className="btn" to={'/'+role+'/tables'}>Tables</NavLink><NavLink className="btn" to={'/'+role+'/bill-changes'}>Bill approvals</NavLink></nav>}
         {workspaceTools.length>0&&location.pathname!=='/manager/manager-dashboard'&&<details className="workspace-tools" key={role}><summary>Workspace tools</summary><nav aria-label="Workspace tools">{workspaceTools.map(([id,label,Icon])=><NavLink key={id} to={`/${role}/${id}`}><Icon/><span>{label}</span></NavLink>)}</nav></details>}
