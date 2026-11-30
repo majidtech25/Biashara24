@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import {ArrowRight,ArrowUpRight,Car,Boxes,ChefHat,Smartphone,Printer,ShieldCheck,KeyRound,Building2,UserCog,Users,LineChart,Receipt,UtensilsCrossed,Check} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Car,Boxes,ChefHat,Smartphone,Printer,ShieldCheck,Building2,UserCog,Users,LineChart,Receipt,UtensilsCrossed,Check} from 'lucide-react';
 import {useAuth} from '../auth/AuthContext';
 import {homeFor} from './PublicPages';
 import './landing.css';
@@ -86,10 +86,16 @@ export default function Landing(){
 
    <section className="lp-cta" aria-labelledby="cta-title">
     <h2 id="cta-title">Ready for today's service?</h2>
-    <div><Link className="lp-btn lp-btn-lg lp-btn-light" to={target}>{user?'Open my workspace':'Sign in'}<ArrowUpRight/></Link>{!user&&<Link className="lp-btn-ghost lp-btn-ghost-light" to="/till-login"><KeyRound/>Till PIN pad</Link>}</div>
+    <div><Link className="lp-btn lp-btn-lg lp-btn-light" to={target}>{user?'Open my workspace':'Sign in'}<ArrowUpRight/></Link></div>
    </section>
   </main>
 
-  <footer className="lp-footer"><span className="lp-brand">Biashara<span>360</span></span><span>Restaurant · Car wash · Stock — made for Kenyan businesses</span></footer>
+  <footer className="lp-footer">
+   <div className="lp-footer-top">
+    <div><span className="lp-brand">Biashara<span>360</span></span><p>Restaurant, car wash and stock in one system, made for Kenyan businesses.</p></div>
+    <nav aria-label="Footer navigation"><a href="#flow">How it works</a><a href="#roles">Who uses it</a><a href="#more">Car wash & stock</a><Link to={target}>{user?'My workspace':'Sign in'}</Link></nav>
+   </div>
+   <p className="lp-footer-bottom">© {new Date().getFullYear()} Biashara360 · Prices in KES, VAT inclusive</p>
+  </footer>
  </div>;
 }
