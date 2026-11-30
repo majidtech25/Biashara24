@@ -65,13 +65,27 @@ export function AuthProvider({children}){
       setUser(account);setStatus('authenticated');setError('');
     }catch(err){if(requestVersion===version.current)clear();throw err}
   };
+  // Waiters sign in on the shared till with their PIN (Majid, 2026-11-30).
+  const pinLogin=async pin=>{
+    const requestVersion=++version.current;
+    const result=await http.post('/auth/pin-login',{pin});
+    if(requestVersion!==version.current)return;
+    if(!result.access_token)throw new Error('The server did not return a valid session.');
+    localStorage.setItem('b360_token',result.access_token);
+    try{
+      const account=await http.get('/auth/me');
+      if(requestVersion!==version.current)return;
+      if(!account.active||account.role!=='waiter')throw new Error('Only waiters sign in with a PIN.');
+      setUser(account);setStatus('authenticated');setError('');
+    }catch(err){if(requestVersion===version.current)clear();throw err}
+  };
   const logout=async()=>{
     // Start server revocation with the current token, then immediately close local access.
     const revoke=http.post('/auth/logout',{});
     clear();
     try{await revoke}catch{/* Local access stays closed even if the server is unavailable. */}
   };
-  return <AuthContext.Provider value={{user,status,error,login,logout,retry:verify}}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{user,status,error,login,pinLogin,logout,retry:verify}}>{children}</AuthContext.Provider>;
 }
 export function useAuth(){return useContext(AuthContext)}
 

@@ -2,7 +2,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..middleware.auth import hash_password,require_roles
+from ..middleware.auth import hash_password,pin_lookup,require_roles
 from ..models import Branch,BranchPrinter,Category,Department,MenuItem,User,AuditLog
 from ..branching import require_branch,scope
 from ..schemas import BranchPrinterIn,CategoryCreate,DepartmentCreate,MenuCreate,MenuUpdate,PrinterConfig,UserCreate,UserUpdate
@@ -16,7 +16,7 @@ director=require_roles("director")
 
 def save_config(db, actor, row, module, before=None):
     db.flush()
-    values={c.name:getattr(row,c.name) for c in row.__table__.columns if c.name not in {'password_hash','created_at','updated_at'}}
+    values={c.name:getattr(row,c.name) for c in row.__table__.columns if c.name not in {'password_hash','pin_lookup','created_at','updated_at'}}
     record(db,actor,'update' if before is not None else 'create',module,row.id,before=before,after=values)
     db.commit()
 
@@ -68,19 +68,27 @@ def staff_branch(db,actor,role,requested,current=None):
     if role=="director":return current
     if current is not None:return current
     return actor.branch_id if actor.branch_id is not None else require_branch(db)
+def set_pin(db,x,pin):
+    """Give a waiter a till PIN ("" or None removes it). PINs must be unique, since the PIN alone identifies the waiter."""
+    if not pin:x.pin_lookup=None;return
+    if x.role!="waiter":raise HTTPException(400,"Only waiters sign in with a PIN")
+    lookup=pin_lookup(pin)
+    other=db.scalar(select(User).where(User.pin_lookup==lookup))
+    if other and other.id!=x.id:raise HTTPException(409,"Another account already uses this PIN. Choose a different one.")
+    x.pin_lookup=lookup
 @router.post("/users",status_code=201)
 def create_user(data:UserCreate,db:Session=Depends(get_db),actor:User=Depends(manager)):
     if db.scalar(select(User).where(User.username==data.username)):raise HTTPException(409,"Username already exists")
     if data.department_id and not db.get(Department, data.department_id): raise HTTPException(400, 'Department not found')
     branch_id=staff_branch(db,actor,data.role,data.branch_id)
-    x=User(username=data.username,password_hash=hash_password(data.password),role=data.role,full_name=data.full_name,department_id=data.department_id,branch_id=branch_id);db.add(x);save_config(db,actor,x,'users');db.refresh(x);return user_dict(x)
+    x=User(username=data.username,password_hash=hash_password(data.password),role=data.role,full_name=data.full_name,department_id=data.department_id,branch_id=branch_id);set_pin(db,x,data.pin);db.add(x);save_config(db,actor,x,'users');db.refresh(x);return user_dict(x)
 @router.put("/users/{user_id}")
 def update_user(user_id:int,data:UserUpdate,db:Session=Depends(get_db),actor:User=Depends(manager)):
     x=db.get(User,user_id)
     if not x or (isinstance(scope(db),int) and x.branch_id!=scope(db)):raise HTTPException(404,"User not found")
     if x.id==actor.id and data.role is not None and data.role!=x.role:raise HTTPException(403,"You cannot change your own role")
     before=user_dict(x)
-    values=data.model_dump(exclude_unset=True);password=values.pop("password",None)
+    values=data.model_dump(exclude_unset=True);password=values.pop("password",None);pin=values.pop("pin",None);pin_given="pin" in data.model_fields_set
     if "branch_id" in values:
         values["branch_id"]=staff_branch(db,actor,values.get("role",x.role),values["branch_id"],x.branch_id) if values["branch_id"] is not None else (None if values.get("role",x.role)=="director" else x.branch_id)
         if values["branch_id"]!=x.branch_id:x.token_version+=1
@@ -89,6 +97,8 @@ def update_user(user_id:int,data:UserUpdate,db:Session=Depends(get_db),actor:Use
     if ("role" in values and values["role"] != x.role) or ("active" in values and values["active"] != x.active):x.token_version+=1
     for k,v in values.items():setattr(x,k,v)
     if password:x.password_hash=hash_password(password);x.token_version+=1
+    if pin_given:set_pin(db,x,pin)
+    elif x.role!="waiter":x.pin_lookup=None
     if x.id==actor.id and x.active is False:raise HTTPException(400,"You cannot deactivate yourself")
     save_config(db,actor,x,'users',before);return user_dict(x)
 

@@ -1,0 +1,25 @@
+/* PIN pad for the shared till, after the old till's number pad. */
+.pin-page{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(#f3a28a,#f7d6cc);font-family:inherit}
+.pin-pad{margin:auto;width:min(980px,96vw);display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 0}
+.pin-pad h1{margin:0;font-size:28px;color:#3a1f17}
+.pin-dots{display:flex;gap:14px;min-height:26px}
+.pin-dots span{width:22px;height:22px;border-radius:50%;border:3px solid #3a1f17;background:transparent}
+.pin-dots span.filled{background:#3a1f17}
+.pin-error{margin:0;background:#fff;color:#9b1c1c;padding:8px 14px;border-radius:8px;font-weight:700}
+.pin-keys{display:grid;grid-template-columns:150px 1fr 150px;gap:14px;width:100%;align-items:stretch}
+.pin-digits{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pin-keys button,.pin-keys a,.pin-bottom button{border:0;border-radius:999px;background:#f8f4ec;box-shadow:0 2px 0 #0002;font-size:34px;font-weight:800;color:#3a1f17;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.pin-digits button{height:96px}
+.pin-side{font-size:26px!important}
+.pin-bottom{display:grid;grid-template-columns:110px 1fr;gap:14px;width:70%}
+.pin-bottom button{height:84px}
+.pin-enter{font-size:30px!important;display:flex!important;gap:10px;align-items:center;justify-content:center}
+.pin-keys button:active,.pin-bottom button:active{transform:scale(.97)}
+.pin-keys button:disabled,.pin-bottom button:disabled{opacity:.5;cursor:not-allowed}
+.pin-help{margin:0;color:#3a1f17}
+.pin-help a{color:#3a1f17;font-weight:700}
+.pin-page>.pin-brand{display:block;padding:18px 28px;font-size:44px;font-weight:900;color:#2d5be3}
+.pin-page>.pin-brand span{color:#3a1f17}
+@media(max-width:760px){.pin-keys{grid-template-columns:1fr}.pin-side{height:64px}.pin-digits{grid-template-columns:repeat(3,1fr)}.pin-digits button{height:76px}.pin-bottom{width:100%}}
+@media(prefers-reduced-motion:reduce){.pin-keys button:active,.pin-bottom button:active{transform:none}}
+.pin-back svg{width:34px;height:34px}

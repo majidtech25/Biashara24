@@ -4,9 +4,9 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..middleware.auth import bearer, create_token, current_user, decode_token, verify_password
+from ..middleware.auth import bearer, create_token, current_user, decode_token, pin_lookup, verify_password
 from ..models import RevokedToken, User
-from ..schemas import LoginIn, RefreshIn
+from ..schemas import LoginIn, PinLoginIn, RefreshIn
 from ..utils.helpers import user_dict
 from ..services.auth_services import authenticate
 from ..services import login_limiter
@@ -26,6 +26,23 @@ def login(data: LoginIn, request: Request, db: Session = Depends(get_db)):
     login_limiter.record_success(ip, data.username)
     if data.role is not None and user.role != data.role:
         raise HTTPException(403, "This account does not match the selected designation. Choose your assigned role and sign in again.")
+    return {"access_token": create_token(user), "refresh_token": create_token(user, "refresh"),
+            "token_type": "bearer", "user": user_dict(user)}
+
+PIN_FAILURES = 10  # wrong PINs from one till in 15 minutes before it must wait
+
+@router.post("/pin-login")
+def pin_login(data: PinLoginIn, request: Request, db: Session = Depends(get_db)):
+    """Waiters sign in on the shared till with their PIN, like the old till's number pad."""
+    ip = request.client.host if request.client else None
+    wait = login_limiter.retry_after(ip, "#till-pin", PIN_FAILURES)
+    if wait:
+        raise HTTPException(429, "Too many wrong PINs. Try again later.", headers={"Retry-After": str(wait)})
+    user = db.scalar(select(User).where(User.pin_lookup == pin_lookup(data.pin)))
+    if not user or not user.active or user.role != "waiter":
+        login_limiter.record_failure(ip, "#till-pin")
+        raise HTTPException(401, "Wrong PIN")
+    login_limiter.record_success(ip, "#till-pin")
     return {"access_token": create_token(user), "refresh_token": create_token(user, "refresh"),
             "token_type": "bearer", "user": user_dict(user)}
 

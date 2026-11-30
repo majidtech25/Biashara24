@@ -24,7 +24,7 @@ def _prune(entries: deque, now: float) -> None:
         entries.popleft()
 
 
-def retry_after(ip: str | None, username: str) -> int:
+def retry_after(ip: str | None, username: str, limit: int = MAX_FAILURES) -> int:
     """Seconds until another attempt is allowed, or 0 if allowed now."""
     now = time.monotonic()
     with _lock:
@@ -32,7 +32,7 @@ def retry_after(ip: str | None, username: str) -> int:
         if not entries:
             return 0
         _prune(entries, now)
-        if len(entries) < MAX_FAILURES:
+        if len(entries) < limit:
             return 0
         return max(1, int(WINDOW_SECONDS - (now - entries[0])) + 1)
 

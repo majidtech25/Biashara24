@@ -21,6 +21,8 @@ class User(Base):
     phone: Mapped[str | None] = mapped_column(String(30))
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
     token_version: Mapped[int] = mapped_column(Integer, default=0)
+    # Waiters sign in on the shared till with a PIN (Majid, 2026-11-30). Stored as a keyed hash so it can be looked up.
+    pin_lookup: Mapped[str | None] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 class RevokedToken(Base):

@@ -152,3 +152,35 @@ def test_director_only_reads_and_manager_creates_every_account():
             assert r.status_code == 201, r.text
         me = c.get("/auth/me", headers=manager).json()
         assert c.put(f"/api/admin/users/{me['id']}", headers=manager, json={"role": "director"}).status_code == 403
+
+
+def test_waiters_sign_in_on_the_till_with_a_pin():
+    """Majid, 2026-11-30: waiters sign in on the shared till with a PIN, like the old till's number pad."""
+    with TestClient(app) as c:
+        manager = auth(c)
+        made = c.post("/api/admin/users", headers=manager, json={"username": "pin-waiter@example.com", "password": "Password123!",
+                                                                "role": "waiter", "full_name": "Shiko", "pin": "4821"})
+        assert made.status_code == 201, made.text
+        assert made.json()["has_pin"] is True and "pin" not in made.json() and "pin_lookup" not in made.json()
+        r = c.post("/auth/pin-login", json={"pin": "4821"})
+        assert r.status_code == 200, r.text
+        me = c.get("/auth/me", headers={"Authorization": "Bearer " + r.json()["access_token"]}).json()
+        assert me["username"] == "pin-waiter@example.com" and me["role"] == "waiter"
+        # PINs are unique, only for waiters, and 4-6 digits.
+        dup = c.post("/api/admin/users", headers=manager, json={"username": "pin-dup@example.com", "password": "Password123!", "role": "waiter", "pin": "4821"})
+        assert dup.status_code == 409
+        assert c.post("/api/admin/users", headers=manager, json={"username": "pin-cash@example.com", "password": "Password123!", "role": "cashier", "pin": "5555"}).status_code == 400
+        assert c.post("/auth/pin-login", json={"pin": "12"}).status_code == 422
+        assert c.post("/auth/pin-login", json={"pin": "0000"}).status_code == 401
+        # The manager changes or removes the PIN; the old one stops working.
+        assert c.put(f"/api/admin/users/{made.json()['id']}", headers=manager, json={"pin": "7310"}).status_code == 200
+        assert c.post("/auth/pin-login", json={"pin": "4821"}).status_code == 401
+        assert c.post("/auth/pin-login", json={"pin": "7310"}).status_code == 200
+        assert c.put(f"/api/admin/users/{made.json()['id']}", headers=manager, json={"pin": ""}).json()["has_pin"] is False
+        assert c.post("/auth/pin-login", json={"pin": "7310"}).status_code == 401
+        # The sample waiter has PIN 1234 in development.
+        assert c.post("/auth/pin-login", json={"pin": "1234"}).status_code == 200
+        # Too many wrong PINs from one till make it wait.
+        for _ in range(10):
+            c.post("/auth/pin-login", json={"pin": "9999"})
+        assert c.post("/auth/pin-login", json={"pin": "1234"}).status_code == 429

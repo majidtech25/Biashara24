@@ -16,6 +16,10 @@ bearer = HTTPBearer(auto_error=False)
 settings = get_settings()
 
 def hash_password(value: str) -> str: return pwd.hash(value)
+def pin_lookup(pin: str) -> str:
+    """Keyed hash of a till PIN. PINs must be unique, so they are looked up by this value, never stored as typed."""
+    import hashlib, hmac
+    return hmac.new(settings.secret_key.encode(), b"till-pin:" + pin.encode(), hashlib.sha256).hexdigest()
 def verify_password(value: str, hashed: str) -> bool: return pwd.verify(value, hashed)
 
 def create_token(user: User, token_type: str = "access") -> str:
