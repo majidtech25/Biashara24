@@ -6,7 +6,8 @@ import RolePage from './pages/RolePages';
 import {AppStore,useAppStore} from './state/AppStore';
 import {AuthProvider,useAuth} from './auth/AuthContext';
 import {BranchPicker,useBranchContext} from './pages/Branches';
-import {AccessDenied,Landing,Login,SessionGate,homeFor} from './pages/PublicPages';
+import {AccessDenied,Login,SessionGate,homeFor} from './pages/PublicPages';
+import Landing from './pages/Landing';
 import TillLogin from './pages/TillLogin';
 
 function RequireAuth(){
