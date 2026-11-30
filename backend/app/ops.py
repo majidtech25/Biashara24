@@ -23,8 +23,8 @@ def main():
     sub=parser.add_subparsers(dest="command",required=True)
     for name in ("backup","restore"):
         p=sub.add_parser(name);p.add_argument("source");p.add_argument("destination")
-    admin=sub.add_parser("create-admin",help="Create the first manager account (managers create all other accounts)")
-    admin.add_argument("--role",choices=("manager","director"),default="manager",help="director accounts can only read")
+    admin=sub.add_parser("create-admin",help="Create the owner's director account; the director then creates the managers")
+    admin.add_argument("--role",choices=("director","manager"),default="director",help="a manager is placed in the first open branch")
     args=parser.parse_args()
     if args.command in ("backup","restore"):
         print(copy_database(args.source,args.destination));return

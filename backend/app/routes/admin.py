@@ -13,6 +13,8 @@ from ..services.bill_lock import start_write
 router=APIRouter(prefix="/api/admin",tags=["Administration"])
 manager=require_roles("manager","director")
 director=require_roles("director")
+onboarding=require_roles("manager","director",owner_setup=True)  # the director creates managers; managers create their staff
+MANAGEMENT={"manager","director"}
 
 def save_config(db, actor, row, module, before=None):
     db.flush()
@@ -61,13 +63,20 @@ def users(db:Session=Depends(get_db),actor=Depends(manager)):
     return [user_dict(x) for x in db.scalars(query).all()]
 
 def staff_branch(db,actor,role,requested,current=None):
-    """Branch for a staff account. Managers may place staff in any branch; directors may have none (they read all branches)."""
+    """Branch for a staff account. Managers add staff to their own branch; the director places managers in any branch."""
+    if actor.role!="director":
+        if requested is not None and requested!=actor.branch_id:raise HTTPException(403,"You can only add staff to your own branch")
+        return actor.branch_id if current is None else current
     if requested is not None:
         if not db.get(Branch,requested):raise HTTPException(400,"Branch not found")
         return requested
     if role=="director":return current
-    if current is not None:return current
-    return actor.branch_id if actor.branch_id is not None else require_branch(db)
+    return current if current is not None else require_branch(db)
+def check_chain(actor,*roles):
+    """Majid, 2026-11-30: the director (owner) onboards managers; managers onboard everyone below them."""
+    roles={r for r in roles if r}
+    if actor.role=="director" and roles-MANAGEMENT:raise HTTPException(403,"The director creates managers. Managers add the rest of the staff.")
+    if actor.role!="director" and roles&MANAGEMENT:raise HTTPException(403,"Only the director can create or change manager and director accounts")
 def set_pin(db,x,pin):
     """Give a waiter a till PIN ("" or None removes it). PINs must be unique, since the PIN alone identifies the waiter."""
     if not pin:x.pin_lookup=None;return
@@ -77,20 +86,24 @@ def set_pin(db,x,pin):
     if other and other.id!=x.id:raise HTTPException(409,"Another account already uses this PIN. Choose a different one.")
     x.pin_lookup=lookup
 @router.post("/users",status_code=201)
-def create_user(data:UserCreate,db:Session=Depends(get_db),actor:User=Depends(manager)):
+def create_user(data:UserCreate,db:Session=Depends(get_db),actor:User=Depends(onboarding)):
+    check_chain(actor,data.role)
     if db.scalar(select(User).where(User.username==data.username)):raise HTTPException(409,"Username already exists")
     if data.department_id and not db.get(Department, data.department_id): raise HTTPException(400, 'Department not found')
     branch_id=staff_branch(db,actor,data.role,data.branch_id)
     x=User(username=data.username,password_hash=hash_password(data.password),role=data.role,full_name=data.full_name,department_id=data.department_id,branch_id=branch_id);set_pin(db,x,data.pin);db.add(x);save_config(db,actor,x,'users');db.refresh(x);return user_dict(x)
 @router.put("/users/{user_id}")
-def update_user(user_id:int,data:UserUpdate,db:Session=Depends(get_db),actor:User=Depends(manager)):
+def update_user(user_id:int,data:UserUpdate,db:Session=Depends(get_db),actor:User=Depends(onboarding)):
     x=db.get(User,user_id)
     if not x or (isinstance(scope(db),int) and x.branch_id!=scope(db)):raise HTTPException(404,"User not found")
+    if x.id!=actor.id:
+        if actor.role=="director":check_chain(actor,x.role)  # the director looks after manager and director accounts
+        else:check_chain(actor,x.role,data.role)
     if x.id==actor.id and data.role is not None and data.role!=x.role:raise HTTPException(403,"You cannot change your own role")
     before=user_dict(x)
     values=data.model_dump(exclude_unset=True);password=values.pop("password",None);pin=values.pop("pin",None);pin_given="pin" in data.model_fields_set
     if "branch_id" in values:
-        values["branch_id"]=staff_branch(db,actor,values.get("role",x.role),values["branch_id"],x.branch_id) if values["branch_id"] is not None else (None if values.get("role",x.role)=="director" else x.branch_id)
+        values["branch_id"]=staff_branch(db,actor,values.get("role",x.role),values["branch_id"],x.branch_id) if values["branch_id"] is not None else (None if actor.role=="director" and values.get("role",x.role)=="director" else x.branch_id)
         if values["branch_id"]!=x.branch_id:x.token_version+=1
     department_id=values.get('department_id',x.department_id)
     if department_id and not db.get(Department,department_id): raise HTTPException(400, 'Department not found')

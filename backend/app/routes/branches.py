@@ -14,6 +14,7 @@ from ..services.audit import record
 router = APIRouter(prefix="/api/branches", tags=["Branches"])
 director = require_roles("director")
 manager = require_roles("manager", "director")
+owner = require_roles("director", owner_setup=True)  # the owner sets up branches (Majid, 2026-11-30)
 
 
 class BranchCreate(BaseModel):
@@ -52,7 +53,7 @@ def list_branches(db: Session = Depends(get_db), user: User = Depends(current_us
 
 
 @router.post("", status_code=201)
-def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User = Depends(manager)):
+def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User = Depends(owner)):
     code = data.code.upper()
     if db.scalar(select(Branch).where((Branch.name == data.name) | (Branch.code == code))):
         raise HTTPException(409, "A branch with this name or code already exists")
@@ -65,7 +66,7 @@ def create_branch(data: BranchCreate, db: Session = Depends(get_db), actor: User
 
 
 @router.put("/{branch_id}")
-def update_branch(branch_id: int, data: BranchUpdate, db: Session = Depends(get_db), actor: User = Depends(manager)):
+def update_branch(branch_id: int, data: BranchUpdate, db: Session = Depends(get_db), actor: User = Depends(owner)):
     branch = db.get(Branch, branch_id)
     if not branch:
         raise HTTPException(404, "Branch not found")

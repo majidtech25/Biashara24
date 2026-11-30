@@ -45,10 +45,10 @@ def apply_scope(db: Session, user, requested: str | None):
         db.info[SCOPE_KEY] = branch.id
         return branch.id
     if user.branch_id is None:
-        raise HTTPException(403, "This account is not assigned to a branch. Ask a manager to assign one.")
+        raise HTTPException(403, "This account is not assigned to a branch. Ask the director to assign one.")
     branch = db.get(Branch, user.branch_id)
     if not branch or not branch.is_active:
-        raise HTTPException(403, "This branch is closed. Ask a manager to reopen it or move your account.")
+        raise HTTPException(403, "This branch is closed. Ask the director to reopen it or move your account.")
     db.info[SCOPE_KEY] = user.branch_id
     return user.branch_id
 

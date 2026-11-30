@@ -1,6 +1,11 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
+def owner(client):
+    """The director (the owner) onboards managers and only reads everything else."""
+    r=client.post("/auth/login",json={"username":"director@gmail.com","password":"director123"});assert r.status_code==200,r.text
+    return {"Authorization":f"Bearer {r.json()['access_token']}"}
+
 def auth(client):
     r=client.post("/auth/login",json={"username":"manager@gmail.com","password":"manager123"});assert r.status_code==200,r.text
     return {"Authorization":f"Bearer {r.json()['access_token']}"}
@@ -32,16 +37,17 @@ def test_rbac_blocks_unauthorized_user_creation():
 
 def test_workspace_roles_and_server_authorization():
     with TestClient(app) as c:
-        director = auth(c)
+        manager, director = auth(c), owner(c)
         for role, allowed, denied in [
             ("store_manager", "/api/stock/history", "/api/carwash/history"),
             ("carwash_manager", "/api/carwash/history", "/api/stock/history"),
             ("cashier", "/api/payments", "/api/stock/history"),
-            ("manager", "/api/admin/users", None),  # managers read everything and make the changes
+            ("manager", "/api/admin/users", None),  # managers read everything and run the day
             ("director", "/api/dashboard", None),
         ]:
             username = f"auth_{role}"
-            created = c.post("/api/admin/users", json={"username": username, "password": "Password123!", "role": role}, headers=director)
+            created = c.post("/api/admin/users", json={"username": username, "password": "Password123!", "role": role},
+                             headers=director if role in {"manager", "director"} else manager)
             assert created.status_code == 201, created.text
             login = c.post("/auth/login", json={"username": username, "password": "Password123!"})
             assert login.status_code == 200, login.text
@@ -52,9 +58,9 @@ def test_workspace_roles_and_server_authorization():
             if role in {"store_manager", "carwash_manager"}:
                 assert c.get("/api/orders", headers=headers).status_code == 403
                 assert c.put("/api/orders/1", json={"status": "ready"}, headers=headers).status_code == 403
-            # Only managers create accounts; a director only reads.
+            # Only the director creates management accounts.
             forged = c.post("/api/admin/users", json={"username": f"forged_{role}", "password": "Password123!", "role": "director"}, headers=headers)
-            assert forged.status_code == (201 if role == "manager" else 403), forged.text
+            assert forged.status_code == (201 if role == "director" else 403), forged.text
 
 
 def test_authentication_failures_and_logout_revokes_refresh():
@@ -70,7 +76,7 @@ def test_authentication_failures_and_logout_revokes_refresh():
 
 def test_role_changes_revoke_old_sessions_and_managers_cannot_promote_themselves():
     with TestClient(app) as c:
-        director = auth(c)
+        director = owner(c)
         created = c.post("/api/admin/users", json={"username": "role_change_test", "password": "Password123!", "role": "manager"}, headers=director)
         assert created.status_code == 201, created.text
         account_id = created.json()["id"]
@@ -80,7 +86,7 @@ def test_role_changes_revoke_old_sessions_and_managers_cannot_promote_themselves
         assert c.put(f"/api/admin/users/{account_id}", json={"role": "store_manager"}, headers=director).status_code == 200
         assert c.get("/auth/me", headers=manager).status_code == 401
         assert c.post("/auth/refresh", json={"refresh_token": login["refresh_token"]}).status_code == 401
-        assert c.put(f"/api/admin/users/{account_id}", json={"active": False}, headers=director).status_code == 200
+        assert c.put(f"/api/admin/users/{account_id}", json={"active": False}, headers=auth(c))  # now staff, so their manager looks after it.status_code == 200
         assert c.post("/auth/login", json={"username": "role_change_test", "password": "Password123!"}).status_code == 401
 
 
@@ -127,30 +133,34 @@ def test_seeding_preserves_existing_account_passwords():
                 db.commit()
 
 
-def test_director_only_reads_and_manager_creates_every_account():
-    """Majid, 2026-11-30: the manager creates accounts and reads the data; the director only reads."""
+def test_director_onboards_managers_and_otherwise_only_reads():
+    """Majid, 2026-11-30: the director owns the system and creates the managers; managers onboard the staff below them.
+    Apart from that the director only reads."""
     with TestClient(app) as c:
-        manager = auth(c)
-        token = c.post("/auth/login", json={"username": "director@gmail.com", "password": "director123"}).json()["access_token"]
-        director = {"Authorization": f"Bearer {token}"}
+        manager, director = auth(c), owner(c)
         for path in ("/api/dashboard", "/api/reports/daily", "/api/payments", "/api/orders", "/api/stock/ingredients",
                      "/api/carwash/history", "/api/admin/users", "/api/admin/audit-logs", "/api/branches"):
             assert c.get(path, headers=director).status_code == 200, path
             assert c.get(path, headers=manager).status_code == 200, path
-        for method, path, body in (("post", "/api/admin/users", {"username": "d-made@example.com", "password": "Password123!", "role": "waiter"}),
-                                   ("post", "/api/admin/categories", {"name": "Director category"}),
+        for method, path, body in (("post", "/api/admin/categories", {"name": "Director category"}),
                                    ("post", "/api/tables", {"number": 777}),
                                    ("post", "/api/stock/ingredients", {"name": "Director flour", "unit": "kg", "min_level": 1}),
-                                   ("post", "/api/branches", {"name": "Director branch", "code": "DIRB"}),
-                                   ("put", "/api/admin/users/1", {"full_name": "Changed"}),
                                    ("post", "/api/carwash/bays", {"bay_number": 77, "name": "Bay 77"})):
             r = getattr(c, method)(path, headers={**director, "Idempotency-Key": "director-" + path}, json=body)
             assert r.status_code == 403, (path, r.text)
             assert "read-only" in r.json()["detail"]
-        for role in ("waiter", "cashier", "store_manager", "carwash_manager", "manager", "director"):
-            r = c.post("/api/admin/users", headers=manager, json={"username": f"made-{role}@example.com", "password": "Password123!", "role": role})
-            assert r.status_code == 201, r.text
+        # Down the chain: the director creates managers (and directors); managers create everyone else.
+        for role in ("manager", "director"):
+            assert c.post("/api/admin/users", headers=director, json={"username": f"owner-made-{role}@example.com", "password": "Password123!", "role": role}).status_code == 201
+            assert c.post("/api/admin/users", headers=manager, json={"username": f"mgr-made-{role}@example.com", "password": "Password123!", "role": role}).status_code == 403
+        for role in ("waiter", "cashier", "store_manager", "carwash_manager"):
+            assert c.post("/api/admin/users", headers=manager, json={"username": f"mgr-made-{role}@example.com", "password": "Password123!", "role": role}).status_code == 201
+            r = c.post("/api/admin/users", headers=director, json={"username": f"owner-made-{role}@example.com", "password": "Password123!", "role": role})
+            assert r.status_code == 403 and "Managers add the rest" in r.json()["detail"]
+        waiter = next(u for u in c.get("/api/admin/users", headers=manager).json() if u["username"] == "mgr-made-waiter@example.com")
+        assert c.put(f"/api/admin/users/{waiter['id']}", headers=director, json={"full_name": "Changed"}).status_code == 403
         me = c.get("/auth/me", headers=manager).json()
+        assert c.put(f"/api/admin/users/{me['id']}", headers=manager, json={"full_name": "Main Manager"}).status_code == 200
         assert c.put(f"/api/admin/users/{me['id']}", headers=manager, json={"role": "director"}).status_code == 403
 
 

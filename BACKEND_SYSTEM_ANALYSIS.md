@@ -51,7 +51,7 @@ Sources: [orders](backend/app/routes/orders.py), [bill workflow](backend/app/ser
 
 ## 3. What currently works from end to end
 
-1. A manager creates staff, categories, departments, menu items and tables. Directors only read (every write by a director is refused with 403).
+1. The director (owner) creates branches and manager accounts and otherwise only reads. Each manager creates their staff, categories, departments, menu items and tables.
 2. A waiter selects an active free table and sends menu item IDs/quantities. The server validates availability, calculates prices, reserves the table and saves the bill/batch/submission key atomically.
 3. The server routes the batch to configured department printers after commit. A missing or failing printer does not erase the order. An uncertain request retry retrieves the existing bill without printing the batch again.
 4. The waiter can add items to the same bill using its version and a new idempotency key. Old prices and original opening time remain intact; additions create separate batches.
