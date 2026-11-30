@@ -6,7 +6,7 @@ import './landing.css';
 
 /* The public front page. Every claim on it describes something the app does today. */
 
-const TILE_COLOURS=['#c03fc0','#1fb3a3','#2b3fc4','#9b3fd1','#e2553a','#d64545'];
+const TILE_COLOURS=['#d63fd6','#14c2ad','#3550e8','#a046f0','#ff6a3d','#ee3f5b'];
 const CATEGORIES=['Boba Tea','Chicken','Cold Drinks','Extras','Foods','Hot Drinks'];
 const ITEMS=[['BBQ Chicken Wings',600,1],['Lotus Biscoff Shake',450,1],['Strawberry Mojito',400,2]];
 
