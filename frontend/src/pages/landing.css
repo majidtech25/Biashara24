@@ -8,7 +8,7 @@
 .lp-brand span{color:var(--leaf)}
 
 /* Navigation */
-.lp-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px clamp(20px,5vw,72px);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+.lp-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px clamp(16px,2vw,28px);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .lp-nav nav{display:flex;gap:32px}
 .lp-nav nav a{text-decoration:none;font-weight:600;font-size:15px;color:var(--muted)}
 .lp-nav nav a:hover{color:var(--ink)}
