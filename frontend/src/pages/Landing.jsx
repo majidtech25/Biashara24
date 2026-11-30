@@ -35,7 +35,7 @@ export default function Landing(){
   <header className="lp-nav">
    <Link to="/" className="lp-brand" aria-label="Biashara360 home">Biashara<span>360</span></Link>
    <nav aria-label="Public navigation"><a href="#flow">How it works</a><a href="#roles">Who uses it</a><a href="#more">Car wash & stock</a></nav>
-   <div className="lp-nav-actions">{!user&&<Link className="lp-link" to="/till-login"><KeyRound/>Till PIN</Link>}<Link className="lp-btn" to={target}>{user?'My workspace':'Sign in'}<ArrowRight/></Link></div>
+   <div className="lp-nav-actions"><Link className="lp-btn" to={target}>{user?'My workspace':'Sign in'}<ArrowRight/></Link></div>
   </header>
 
   <main>
@@ -46,7 +46,6 @@ export default function Landing(){
      <p className="lp-lede">Waiters take orders on a fast touch till, the kitchen gets its ticket, and the cashier closes every bill against cash or M-Pesa. The owner sees all of it, branch by branch.</p>
      <div className="lp-hero-actions">
       <Link className="lp-btn lp-btn-lg" to={target}>{user?'Open my workspace':'Sign in to your workspace'}<ArrowRight/></Link>
-      {!user&&<Link className="lp-btn-ghost" to="/till-login"><KeyRound/>Waiter? Use your PIN</Link>}
      </div>
      <ul className="lp-facts" aria-label="Built for Kenya">
       <li><b>KES</b><span>Prices include 16% VAT</span></li>

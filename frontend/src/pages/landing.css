@@ -9,11 +9,10 @@
 
 /* Navigation */
 .lp-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px clamp(16px,2vw,28px);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
-.lp-nav nav{display:flex;gap:32px}
+.lp-nav nav{display:flex;gap:32px;margin-left:auto;margin-right:24px}
 .lp-nav nav a{text-decoration:none;font-weight:600;font-size:15px;color:var(--muted)}
 .lp-nav nav a:hover{color:var(--ink)}
 .lp-nav-actions{display:flex;align-items:center;gap:18px}
-.lp-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:15px}
 
 /* Buttons */
 .lp-btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:999px;transition:transform .15s,background .15s}
@@ -133,7 +132,6 @@
  .lp-more{grid-template-columns:1fr}
 }
 @media(max-width:620px){
- .lp-link{display:none}
  .lp-facts{grid-template-columns:1fr;gap:16px}
  .lp-steps{grid-template-columns:1fr}
  .lp-steps{row-gap:0}
