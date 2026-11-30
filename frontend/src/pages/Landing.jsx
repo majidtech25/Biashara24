@@ -1,7 +1,5 @@
 import {Link} from 'react-router-dom';
 import {ArrowRight,ArrowUpRight,Car,Boxes,ChefHat,Smartphone,Printer,ShieldCheck,Building2,UserCog,Users,LineChart,Receipt,UtensilsCrossed,Check} from 'lucide-react';
-import {useAuth} from '../auth/AuthContext';
-import {homeFor} from './PublicPages';
 import './landing.css';
 
 /* The public front page. Every claim on it describes something the app does today. */
@@ -29,13 +27,12 @@ function TillPreview(){
 }
 
 export default function Landing(){
- const {user}=useAuth();
- const target=user?homeFor(user):'/login';
+ const target='/login';
  return <div className="lp">
   <header className="lp-nav">
    <Link to="/" className="lp-brand" aria-label="Biashara360 home">Biashara<span>360</span></Link>
    <nav aria-label="Public navigation"><a href="#flow">How it works</a><a href="#roles">Who uses it</a><a href="#more">Car wash & stock</a></nav>
-   <div className="lp-nav-actions"><Link className="lp-btn" to={target}>{user?'My workspace':'Sign in'}<ArrowRight/></Link></div>
+   <div className="lp-nav-actions"><Link className="lp-btn" to={target}>Sign in<ArrowRight/></Link></div>
   </header>
 
   <main>
@@ -45,7 +42,7 @@ export default function Landing(){
      <h1>One business.<br/>Every bill <em>accounted for.</em></h1>
      <p className="lp-lede">Waiters take orders on a fast touch till, the kitchen gets its ticket, and the cashier closes every bill against cash or M-Pesa. The owner sees all of it, branch by branch.</p>
      <div className="lp-hero-actions">
-      <Link className="lp-btn lp-btn-lg" to={target}>{user?'Open my workspace':'Sign in to your workspace'}<ArrowRight/></Link>
+      <Link className="lp-btn lp-btn-lg" to={target}>Sign in to your workspace<ArrowRight/></Link>
      </div>
      <ul className="lp-facts" aria-label="Built for Kenya">
       <li><b>KES</b><span>Prices include 16% VAT</span></li>
@@ -86,14 +83,14 @@ export default function Landing(){
 
    <section className="lp-cta" aria-labelledby="cta-title">
     <h2 id="cta-title">Ready for today's service?</h2>
-    <div><Link className="lp-btn lp-btn-lg lp-btn-light" to={target}>{user?'Open my workspace':'Sign in'}<ArrowUpRight/></Link></div>
+    <div><Link className="lp-btn lp-btn-lg lp-btn-light" to={target}>Sign in<ArrowUpRight/></Link></div>
    </section>
   </main>
 
   <footer className="lp-footer">
    <div className="lp-footer-top">
     <div><span className="lp-brand">Biashara<span>360</span></span><p>Restaurant, car wash and stock in one system, made for Kenyan businesses.</p></div>
-    <nav aria-label="Footer navigation"><a href="#flow">How it works</a><a href="#roles">Who uses it</a><a href="#more">Car wash & stock</a><Link to={target}>{user?'My workspace':'Sign in'}</Link></nav>
+    <nav aria-label="Footer navigation"><a href="#flow">How it works</a><a href="#roles">Who uses it</a><a href="#more">Car wash & stock</a><Link to={target}>Sign in</Link></nav>
    </div>
    <p className="lp-footer-bottom">© {new Date().getFullYear()} Biashara360 · Prices in KES, VAT inclusive</p>
   </footer>
