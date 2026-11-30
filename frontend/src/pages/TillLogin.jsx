@@ -30,7 +30,7 @@ export default function TillLogin(){
    <output className="pin-dots" aria-label={'PIN, '+pin.length+' digits entered'}>{Array.from({length:Math.max(4,pin.length)},(_,i)=><span key={i} className={i<pin.length?'filled':''}/>)}</output>
    {error&&<p role="alert" className="pin-error">{error}</p>}
    <div className="pin-keys">
-    <Link className="pin-side" to="/login">Exit</Link>
+    <Link className="pin-side" to="/login?staff">Exit</Link>
     <div className="pin-digits">{['1','2','3','4','5','6','7','8','9','0'].map(d=><button type="button" key={d} disabled={busy} onClick={()=>press(d)}>{d}</button>)}</div>
     <button type="button" className="pin-side" disabled={busy} onClick={()=>{setPin('');setError('')}}>Cancel</button>
    </div>

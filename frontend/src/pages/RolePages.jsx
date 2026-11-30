@@ -1,4 +1,5 @@
 import {Orders,Payments} from './LiveOrders';
+import TillDeviceCard from './TillDeviceCard';
 import CashierCheckout from './CashierCheckout';
 import CashierPayments from './CashierPayments';
 import {Inventory,Carwash} from './LiveStockWash';
@@ -49,6 +50,7 @@ export default function RolePage({id}){
  if(['reports','manager-reports'].includes(id))return <Reports/>;
  const config={menu:['menu','Menu Management'],management:['users','Staff accounts'],staff:['users','Staff Management'],departments:['departments','Departments'],categories:['categories','Categories'],printers:['printers','Printer Management'],'bay-config':['bays','Wash Bays'],'service-types':['services','Wash Services'],audit:['audits','Audit History']}[id];
  if(config&&id==='printers')return <><Configuration resource={config[0]} title={config[1]}/><PrintAgents/><BranchPrinters/></>;
+ if(config&&id==='staff'&&user.role==='manager')return <><TillDeviceCard/><Configuration resource={config[0]} title={config[1]}/></>;
  if(config)return <Configuration resource={config[0]} title={config[1]}/>;
  return <><PageHeader title="Not yet available" action={null}/><Panel title="This module has not been implemented"><p>Use the operational pages for orders, payments, stock, car wash and reports. No records are saved from this page.</p></Panel></>;
 }

@@ -1,0 +1,5 @@
+.till-device-card{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.till-device-card>svg{width:40px;height:40px;padding:9px;border-radius:10px;background:var(--primary-soft);color:var(--primary);flex-shrink:0}
+.till-device-card>div{flex:1;min-width:220px}
+.till-device-card h2{margin:0 0 4px;font-size:17px}
+.till-device-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
