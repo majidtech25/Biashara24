@@ -1,17 +1,19 @@
 import {useState} from 'react';
-import {Search, Plus, Download, Filter, MoreHorizontal, Inbox} from 'lucide-react';
+import {Search, Plus, Download, Filter, MoreHorizontal, Inbox, RefreshCw} from 'lucide-react';
 import {validate} from '../validation/validate';
 
 export const money = value => `KES ${new Intl.NumberFormat('en-KE',{maximumFractionDigits:2}).format(Number(value||0))}`;
 
 export function PageHeader({title,subtitle,action='Add record',onAction}){
-  return <div className="page-head"><div><h1>{title}</h1><p>{subtitle}</p></div>{action&&<button className="btn primary" onClick={onAction}><Plus/> {action}</button>}</div>;
+  // Refresh is a secondary action everywhere; anything else (Add record, …) is the page's primary action.
+  const refresh=action==='Refresh';
+  return <div className="page-head"><div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div>{action&&<button className={refresh?'btn':'btn primary'} onClick={onAction}>{refresh?<RefreshCw/>:<Plus/>} {action}</button>}</div>;
 }
 export function Toolbar({placeholder='Search records...',action}){
   return <div className="toolbar"><label className="search-box"><Search/><input placeholder={placeholder}/></label><button className="btn"><Filter/> Filter</button><button className="btn"><Download/> Export</button>{action}</div>;
 }
 export function StatGrid({items}){
-  return <div className="stats-grid">{items.map(({label,value,meta,icon:Icon,tone='blue'})=><article className="stat" key={label}><div className={`stat-icon ${tone}`}>{Icon&&<Icon/>}</div><div><span>{label}</span><strong>{value}</strong><small>{meta}</small></div></article>)}</div>;
+  return <div className="stats-grid">{items.map(({label,value,meta,icon:Icon,tone='blue'})=><article className="stat" key={label}>{Icon&&<div className={`stat-icon ${tone}`}><Icon/></div>}<div><span>{label}</span><strong>{value}</strong><small>{meta}</small></div></article>)}</div>;
 }
 export function Panel({title,subtitle,action,children,className=''}){
   return <section className={`panel ${className}`}><div className="panel-head"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{action}</div>{children}</section>;

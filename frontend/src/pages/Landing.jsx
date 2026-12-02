@@ -1,10 +1,11 @@
 import {Link} from 'react-router-dom';
+import {TILE_PALETTE} from '../config/tilePalette';
 import {ArrowRight,ArrowUpRight,Car,Boxes,ChefHat,Smartphone,Printer,ShieldCheck,Building2,UserCog,Users,LineChart,Receipt,UtensilsCrossed,Check} from 'lucide-react';
 import './landing.css';
 
 /* The public front page. Every claim on it describes something the app does today. */
 
-const TILE_COLOURS=['#d63fd6','#14c2ad','#3550e8','#a046f0','#ff6a3d','#ee3f5b'];
+const TILE_COLOURS=TILE_PALETTE;
 const CATEGORIES=['Boba Tea','Chicken','Cold Drinks','Extras','Foods','Hot Drinks'];
 const ITEMS=[['BBQ Chicken Wings',600,1],['Lotus Biscoff Shake',450,1],['Strawberry Mojito',400,2]];
 

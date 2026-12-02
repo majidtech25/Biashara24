@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import {TILE_PALETTE} from '../config/tilePalette';
 import {Link} from 'react-router-dom';
 import {Plus,Minus,X,Send,Printer,FilePlus2,List,Eraser,Scissors,NotebookPen,Search,LogOut,UtensilsCrossed,ShoppingBag,ChevronUp,ChevronDown} from 'lucide-react';
 import {useAuth} from '../auth/AuthContext';
@@ -15,7 +16,7 @@ import './waiter-till.css';
  */
 
 // Category tile colours, in the order the old till uses them.
-const PALETTE=['#c03fc0','#1fb3a3','#2b3fc4','#9b3fd1','#e2553a','#d64545','#e0761f','#c9372c','#3b8f3b','#1f7fc0','#a35a1f','#5d6b7a'];
+const PALETTE=TILE_PALETTE;
 const today=()=>new Date().toLocaleDateString('en-GB',{timeZone:'Africa/Nairobi'});
 const storageKey=user=>'b360_waiter_till:'+user.id;
 const empty=()=>({billId:null,billNumber:null,tableId:null,tableNumber:null,takeaway:false,customer:'',lines:[],notes:'',key:crypto.randomUUID()});
