@@ -1,25 +1,26 @@
 /* PIN pad for the shared till, after the old till's number pad. */
-.pin-page{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(#f3a28a,#f7d6cc);font-family:inherit}
+.pin-page{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(145deg,#103e2f 0%,#072b22 60%,#0d3529 100%);color:#f0f7f1;font-family:inherit}
 .pin-pad{margin:auto;width:min(980px,96vw);display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 0}
-.pin-pad h1{margin:0;font-size:28px;color:#3a1f17}
+.pin-pad h1{margin:0;font-family:Manrope,sans-serif;font-size:30px;letter-spacing:-.02em;color:#fff}
 .pin-dots{display:flex;gap:14px;min-height:26px}
-.pin-dots span{width:22px;height:22px;border-radius:50%;border:3px solid #3a1f17;background:transparent}
-.pin-dots span.filled{background:#3a1f17}
+.pin-dots span{width:22px;height:22px;border-radius:50%;border:3px solid #cfe3d3;background:transparent}
+.pin-dots span.filled{background:#8dcc81;border-color:#8dcc81}
 .pin-error{margin:0;background:#fff;color:#9b1c1c;padding:8px 14px;border-radius:8px;font-weight:700}
 .pin-keys{display:grid;grid-template-columns:150px 1fr 150px;gap:14px;width:100%;align-items:stretch}
 .pin-digits{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.pin-keys button,.pin-keys a,.pin-bottom button{border:0;border-radius:999px;background:#f8f4ec;box-shadow:0 2px 0 #0002;font-size:34px;font-weight:800;color:#3a1f17;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.pin-keys button,.pin-keys a,.pin-bottom button{border:0;border-radius:999px;background:#fffefa;box-shadow:0 3px 0 #00000040;font-size:34px;font-weight:800;color:#0c2e22;font-family:Manrope,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 .pin-digits button{height:96px}
-.pin-side{font-size:26px!important}
+.pin-side{font-size:24px!important;background:#ffffff1f!important;color:#fff!important;box-shadow:none!important;border:1.5px solid #ffffff40!important}
 .pin-bottom{display:grid;grid-template-columns:110px 1fr;gap:14px;width:70%}
 .pin-bottom button{height:84px}
-.pin-enter{font-size:30px!important;display:flex!important;gap:10px;align-items:center;justify-content:center}
+.pin-enter{background:#8dcc81!important;color:#0c2e22!important;font-size:30px!important;display:flex!important;gap:10px;align-items:center;justify-content:center}
 .pin-keys button:active,.pin-bottom button:active{transform:scale(.97)}
 .pin-keys button:disabled,.pin-bottom button:disabled{opacity:.5;cursor:not-allowed}
-.pin-help{margin:0;color:#3a1f17}
-.pin-help a{color:#3a1f17;font-weight:700}
-.pin-page>.pin-brand{display:block;padding:18px 28px;font-size:44px;font-weight:900;color:#2d5be3}
-.pin-page>.pin-brand span{color:#3a1f17}
+.pin-help{margin:0;color:#cfe3d3}
+.pin-help a{color:#fff;font-weight:700}
+.pin-page>.pin-brand{display:block;padding:22px 28px;font-family:Manrope,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.pin-page>.pin-brand span{color:#8dcc81}
 @media(max-width:760px){.pin-keys{grid-template-columns:1fr}.pin-side{height:64px}.pin-digits{grid-template-columns:repeat(3,1fr)}.pin-digits button{height:76px}.pin-bottom{width:100%}}
 @media(prefers-reduced-motion:reduce){.pin-keys button:active,.pin-bottom button:active{transform:none}}
 .pin-back svg{width:34px;height:34px}
+.pin-keys button:focus-visible,.pin-keys a:focus-visible,.pin-bottom button:focus-visible{outline:3px solid #8dcc81;outline-offset:3px}
