@@ -1,6 +1,6 @@
 import {Link} from 'react-router-dom';
 import {CalendarDays,Receipt,Clock3,Users,Printer,UtensilsCrossed,TriangleAlert,ArrowRight,RefreshCw} from 'lucide-react';
-import {useLive,LiveState} from './WaiterWorkspace';
+import {useLive,LiveState} from './live';
 import {money} from './LiveUI';
 
 const stages=[['pending','New'],['printed','In Kitchen'],['ready','Ready'],['payment_pending','Awaiting Payment']];

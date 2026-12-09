@@ -64,8 +64,9 @@ export const roles = {
   },
   waiter: {
     label: 'Waiter',
-    extraPages: ['orders'],
-    nav: [['till', 'Till', MonitorSmartphone], ['bills', 'My bills', Receipt], ['new-order', 'New order', ShoppingBag], ['history', 'History', History],['notifications','Notifications',Bell]]
+    // One screen only (Majid, 2026-12-09): the till. Old addresses are kept so links redirect to it.
+    extraPages: ['orders', 'bills', 'new-order', 'history', 'notifications'],
+    nav: [['till', 'Till', MonitorSmartphone]]
   },
   carwash_manager: {
     label: 'Car Wash Manager',

@@ -7,8 +7,7 @@ import {Overview,Reports} from './LiveReports';
 import {Configuration} from './LiveConfiguration';
 import {PageHeader,Panel} from './LiveUI';
 import {useAuth} from '../auth/AuthContext';
-import {useLocation} from 'react-router-dom';
-import WaiterWorkspace from './WaiterWorkspace';
+import {Navigate} from 'react-router-dom';
 import WaiterTill from './WaiterTill';
 import BillManagement from './BillManagement';
 import ManagerDashboard from './ManagerDashboard';
@@ -21,7 +20,9 @@ import PreviewWorkspace,{previewModules} from './PreviewWorkspace';
 import {LiveNotifications,Recipes,Suppliers,StockDocuments,CashOffice,Refunds,BusinessSettings,PrinterRecovery} from './RestaurantOperations';
 
 export default function RolePage({id}){
- const {user}=useAuth();const location=useLocation();
+ const {user}=useAuth();
+ // Waiters have one screen, the till. Old links (bills, new order, history, …) open it.
+ if(user.role==='waiter')return id==='till'?<WaiterTill/>:<Navigate to="/waiter/till" replace/>;
  if(id==='branches')return <Branches/>;
  if(id==='branch-menu')return <BranchMenuPage/>;
  if(id==='active-bays')return <BayBoard/>;
@@ -34,8 +35,6 @@ export default function RolePage({id}){
  if(id==='refunds')return <Refunds/>;
  if(id==='settings')return <BusinessSettings/>;
  if(id==='printer-recovery')return <PrinterRecovery/>;
- if(user.role==='waiter'&&id==='till')return <WaiterTill/>;
- if(user.role==='waiter')return <WaiterWorkspace key={location.pathname+location.search} page={id==='orders'?'bills':id}/>;
  if(['tables','bill-changes'].includes(id))return <BillManagement page={id}/>;
  if(previewModules[id])return <PreviewWorkspace key={id} page={id}/>;
  if(id==='order-pipeline')return <OrderBoard kitchen={false}/>;

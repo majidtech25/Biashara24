@@ -116,3 +116,22 @@ def test_rejecting_a_part_payment_reopens_the_balance():
         assert current['balance'] == 500 and current['status'] == status_before and not current['locked']
         send(c, 'POST', path, director, {'expected_version': current['version'], 'amount': 500, 'method': 'cash'})
         assert c.get(f"/api/orders/{bill['id']}", headers=director).json()['status'] == 'cleared'
+
+
+def test_bill_numbers_are_short_and_used_as_the_paybill_account():
+    """Majid, 2026-12-09: bill numbers should be shorter. A bill is "B" and its id, e.g. B1042."""
+    from app.services.mpesa import account_for, match_account
+    from app.database import SessionLocal
+    from app.models import Order
+    with TestClient(app) as c:
+        manager = login(c)
+        tea = new_menu(c, manager, 100)
+        bill = order(c, manager, [(tea, 3)])
+        assert bill['order_number'] == f"B{bill['id']}"
+        r = send(c, 'POST', f"/api/orders/{bill['id']}/split", manager, {'expected_version': bill['version'],
+                 'items': [{'order_item_id': bill['items'][0]['id'], 'quantity': 1}]})
+        assert r['new']['order_number'] == f"B{r['new']['id']}"
+        with SessionLocal() as db:
+            saved = db.get(Order, bill['id'])
+            assert account_for(saved) == f"B{bill['id']}"
+            assert match_account(db, f"b-{bill['id']}")[0].id == bill['id']
