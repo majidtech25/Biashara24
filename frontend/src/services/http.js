@@ -1,7 +1,8 @@
 ﻿// Empty VITE_API_URL means the API is on the same address as the app (the Docker setup).
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000';
+// On Render it is the API's own address, e.g. https://biashara24-api.onrender.com (no slash at the end needed).
+const API_URL = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000').trim().replace(/\/+$/,'');
 
-export const menuImageUrl = value => value?.startsWith('/api/menu-images/') ? API_URL.replace(/\/$/,'') + value : value;
+export const menuImageUrl = value => value?.startsWith('/api/menu-images/') ? API_URL + value : value;
 
 export class ApiError extends Error {
   constructor(message, status, details) {

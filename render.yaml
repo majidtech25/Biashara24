@@ -1,0 +1,74 @@
+# Render Blueprint: the API (Docker) and the web app (static site).
+# The database is PostgreSQL on Supabase. Step-by-step setup: DEPLOY_RENDER_SUPABASE.md
+# Values marked "sync: false" are asked for when the Blueprint is first created in Render.
+services:
+  - type: web
+    name: biashara24-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Frankfurt is Render's closest region to Kenya; put the Supabase project in Frankfurt too.
+    region: frankfurt
+    # The paid plan never sleeps. The free plan sleeps after 15 idle minutes and then takes
+    # about a minute to wake, which a till cannot wait for.
+    plan: starter
+    branch: main
+    healthCheckPath: /ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: BUSINESS_TIMEZONE
+        value: Africa/Nairobi
+      - key: SECRET_KEY
+        generateValue: true
+      # Supabase: Connect > Session pooler connection string (port 5432), with the
+      # database password filled in. Render cannot reach Supabase's direct (IPv6) address.
+      - key: DATABASE_URL
+        sync: false
+      # The web app's address, e.g. https://biashara24.onrender.com (comma-separate several).
+      - key: ALLOWED_ORIGINS
+        value: https://biashara24.onrender.com
+      # First director (the owner). Created on start only if no director exists yet.
+      - key: DIRECTOR_EMAIL
+        sync: false
+      - key: DIRECTOR_PASSWORD
+        sync: false
+      # Optional settings (Sentry error reports, M-Pesa Paybill keys) are added later on the
+      # service's Environment page; see DEPLOY_RENDER_SUPABASE.md. MPESA_CALLBACK_TOKEN is made here
+      # so the payment address is secret from the start.
+      - key: MPESA_CALLBACK_TOKEN
+        generateValue: true
+
+  - type: web
+    name: biashara24
+    runtime: static
+    rootDir: frontend
+    branch: main
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The API's address, e.g. https://biashara24-api.onrender.com. Used when the app is built,
+      # so after changing it run Manual Deploy on this site.
+      - key: VITE_API_URL
+        value: https://biashara24-api.onrender.com
+    routes:
+      # Every page of the app is served by index.html (files that exist are served as they are).
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

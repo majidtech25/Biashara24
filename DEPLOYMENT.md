@@ -1,5 +1,8 @@
 # Putting Biashara24 on a server
 
+> Using **Supabase** for the database and **Render** for the app instead of your own server? Follow
+> [DEPLOY_RENDER_SUPABASE.md](DEPLOY_RENDER_SUPABASE.md).
+
 This guide sets up the app on one cloud server (a VPS). The same steps work for staging and,
 later, for the live system. Everything runs in Docker containers:
 
