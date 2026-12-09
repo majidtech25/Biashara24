@@ -8,7 +8,8 @@ switch any of them off on the Menu page.
 from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from ..models import Category, Department, MenuItem
+from ..models import BranchMenuItem, Category, Department, MenuItem, OrderItem
+from ..models.operations import Recipe
 
 
 def import_menu(db: Session, rows, update_prices: bool = False) -> dict:
@@ -45,3 +46,27 @@ def import_menu(db: Session, rows, update_prices: bool = False) -> dict:
             unchanged += 1
     db.flush()
     return {"created": created, "updated": updated, "unchanged": unchanged}
+
+
+def remove_other_items(db: Session, rows) -> dict:
+    """Take every menu item that is not in ``rows`` off the menu.
+
+    An item that was never sold and has no recipe is deleted. An item with sales history
+    is switched off instead, so old bills and reports keep their item names.
+    """
+    keep = {r[2] for r in rows}
+    deleted, switched_off = [], []
+    for item in db.scalars(select(MenuItem).where(MenuItem.name.not_in(keep)).order_by(MenuItem.name)).all():
+        used = db.scalar(select(OrderItem.id).where(OrderItem.menu_item_id == item.id).limit(1)) is not None \
+            or db.scalar(select(Recipe.id).where(Recipe.menu_item_id == item.id).limit(1)) is not None
+        if used:
+            if item.active:
+                item.active = False
+                switched_off.append(item.name)
+        else:
+            for row in db.scalars(select(BranchMenuItem).where(BranchMenuItem.menu_item_id == item.id)).all():
+                db.delete(row)
+            db.delete(item)
+            deleted.append(item.name)
+    db.flush()
+    return {"deleted": deleted, "switched_off": switched_off}

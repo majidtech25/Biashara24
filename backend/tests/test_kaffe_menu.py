@@ -33,3 +33,26 @@ def test_import_menu_is_repeatable_and_keeps_manager_changes():
         names = {m["name"] for m in menu}
         assert {"Peri Peri Pizza - Twin", "Caramel Ice Cream - Triple", "KFC Chicken (6 pcs)", "Oreo Cake 1/2kg"} <= names
         assert "Orange Cake 1kg" not in names and "Chicken Mushkaki" in names
+
+
+def test_remove_others_deletes_unsold_and_switches_off_sold_items():
+    from uuid import uuid4
+    from app.models import Category, Department, Order, OrderItem, User
+    from app.services.menu_import import remove_other_items
+    with TestClient(app):
+        with SessionLocal() as db:
+            import_menu(db, MENU)
+            cat, dep = db.scalar(select(Category)), db.scalar(select(Department))
+            tusker = MenuItem(name="Tusker " + uuid4().hex[:6], price=Decimal("300"), category_id=cat.id, department_id=dep.id)
+            sold = MenuItem(name="Old Soda " + uuid4().hex[:6], price=Decimal("80"), category_id=cat.id, department_id=dep.id)
+            db.add_all([tusker, sold]); db.flush()
+            waiter = db.scalar(select(User).where(User.username == "waiter@gmail.com"))
+            order = Order(order_number="T-" + uuid4().hex[:8], waiter_id=waiter.id, branch_id=waiter.branch_id)
+            order.items.append(OrderItem(menu_item_id=sold.id, quantity=1, price_at_time=Decimal("80")))
+            db.add(order); db.commit()
+            result = remove_other_items(db, MENU); db.commit()
+            assert tusker.name in result["deleted"] and sold.name in result["switched_off"]
+            assert db.scalar(select(MenuItem).where(MenuItem.name == tusker.name)) is None
+            assert db.scalar(select(MenuItem).where(MenuItem.name == sold.name)).active is False
+            kaffe = set(r[2] for r in MENU)
+            assert set(db.scalars(select(MenuItem.name).where(MenuItem.active.is_(True)))) <= kaffe
