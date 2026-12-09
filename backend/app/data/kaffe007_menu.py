@@ -174,10 +174,14 @@ MENU += _same("Juices & Slushies", BARISTA, 500,
               ("Pineapple", "Passion", "Blueberry", "Strawberry", "Watermelon", "Strawberry & Pineapple"), " Slushy")
 
 # ---------------------------------------------------------------- Shakes & smoothies
-# Milkshake prices are unreadable in the photo, so milkshakes are all in PENDING.
+# Milkshakes, Avocado smoothie and the last two sundaes come from the clearer photos of 8 Dec 2026.
+MENU += [("Shakes & Smoothies", BARISTA, f"{n} Milkshake", p) for n, p in (
+    ("Vanilla", 400), ("Strawberry", 400), ("Lotus", 450), ("Oreo", 400), ("Blueberry", 400), ("Hazelnut", 400),
+    ("Mint", 400), ("Chocolate", 400), ("Mocha", 450), ("Caramel", 400), ("Mint & Chocolate", 450))]
+MENU.append(("Shakes & Smoothies", BARISTA, "Espresso Milkshake", 450))
 MENU += _same("Shakes & Smoothies", BARISTA, 500,
               ("Banana & Nuts", "Passion", "Mango", "Strawberry", "Blueberry", "Mixed Berries",
-               "Tropical", "Pina Colada"), " Smoothie")
+               "Tropical", "Pina Colada", "Avocado"), " Smoothie")
 
 # ---------------------------------------------------------------- Ice cream
 for flavour in ("Caramel", "Strawberry", "Lotus Biscoff", "Vanilla White", "Mint", "Chocolate", "Corn", "Biscotti"):
@@ -191,7 +195,8 @@ MENU += [
     ("Ice Cream", BARISTA, "Salted Caramel Crunch Ice Roll", 450),
     ("Ice Cream", BARISTA, "Mango Tango Ice Roll", 450),
 ]
-MENU += _same("Ice Cream", BARISTA, 450, ("Strawberry", "Chocolate", "Oreo", "Caramel"), " Sundae")
+MENU += _same("Ice Cream", BARISTA, 450, ("Strawberry", "Chocolate", "Oreo", "Caramel", "Mint Chocolate"), " Sundae")
+MENU.append(("Ice Cream", BARISTA, "Lotus Biscoff Sundae", 500))
 
 # ---------------------------------------------------------------- Desserts
 MENU += [
@@ -263,10 +268,4 @@ PENDING = [
     ("Samosa (2 pcs)", "Same breakfast box; 200 by position (could be 100)"),
     ("Sausages (2 pcs)", "Same breakfast box; 100 by position (could be 200)"),
     ("Kebab", "Same breakfast box; 200 by position, or no price if the column is shifted"),
-    ("Mint Chocolate Sundae", "Sundae prices sit a row off the names; 450 or 500"),
-    ("Lotus Biscoff Sundae", "Sundae list; 500 if the column is shifted, else no price"),
-    ("Avocado Smoothie", "Smoothies list has 9 names and 8 prices (the others are all 500)"),
-    *[(f"{n} Milkshake", "Photo too blurry to read the price")
-      for n in ("Vanilla", "Strawberry", "Lotus", "Oreo", "Blueberry", "Hazelnut", "Mint", "Chocolate",
-                "Mocha", "Caramel", "Mint & Chocolate", "Espresso")],
 ]

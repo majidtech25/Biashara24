@@ -80,7 +80,7 @@ Apart from branches and manager accounts, the director only reads: dashboards, r
 sudo docker compose exec backend python -m app.ops import-menu
 ```
 
-This adds the restaurant's menu (272 items in 20 categories, prices in KES including VAT) from
+This adds the restaurant's menu (287 items in 20 categories, prices in KES including VAT) from
 `backend/app/data/kaffe007_menu.py`. Running it again adds only missing items and never overwrites a price a
 manager changed; add `--update-prices` to reset prices to the file. Items still waiting for a confirmed price are
 listed in `PENDING` in that file. Every branch gets the whole menu; a manager switches items off per branch on the Menu page.
