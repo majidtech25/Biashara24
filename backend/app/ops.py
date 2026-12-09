@@ -18,14 +18,19 @@ def copy_database(source, destination):
         if result!="ok": raise ValueError("Database integrity check failed: "+result)
     return {"source":str(source),"destination":str(destination),"seconds":round(time.monotonic()-start,3),"integrity":"ok"}
 
-def import_kaffe_menu(update_prices=False):
+def import_kaffe_menu(update_prices=False,remove_others=False):
     from .database import engine,SessionLocal
     from .migrations import upgrade
     from .data.kaffe007_menu import MENU,PENDING
-    from .services.menu_import import import_menu
+    from .services.menu_import import import_menu,remove_other_items
     upgrade(engine)
     with SessionLocal() as db:
-        result=import_menu(db,MENU,update_prices=update_prices);db.commit()
+        result=import_menu(db,MENU,update_prices=update_prices)
+        removed=remove_other_items(db,MENU) if remove_others else None
+        db.commit()
+    if removed is not None:
+        print(f"Removed {len(removed['deleted'])} items not on the Kaffe 007 menu: {', '.join(removed['deleted']) or 'none'}")
+        print(f"Switched off {len(removed['switched_off'])} sold items (kept for old bills): {', '.join(removed['switched_off']) or 'none'}")
     print(f"Menu: {result['created']} added, {result['updated']} prices updated, {result['unchanged']} already there.")
     print(f"{len(PENDING)} items wait for a confirmed price (see PENDING in app/data/kaffe007_menu.py).")
 
@@ -38,11 +43,12 @@ def main():
     admin.add_argument("--role",choices=("director","manager"),default="director",help="a manager is placed in the first open branch")
     menu=sub.add_parser("import-menu",help="Load the Kaffe 007 menu (app/data/kaffe007_menu.py); existing items are kept")
     menu.add_argument("--update-prices",action="store_true",help="also set existing items to the prices in the file")
+    menu.add_argument("--remove-others",action="store_true",help="take every item that is not on the Kaffe 007 menu off the menu (sold items are switched off, unsold ones deleted)")
     args=parser.parse_args()
     if args.command in ("backup","restore"):
         print(copy_database(args.source,args.destination));return
     if args.command=="import-menu":
-        import_kaffe_menu(args.update_prices);return
+        import_kaffe_menu(args.update_prices,args.remove_others);return
     from sqlalchemy import select
     from .database import engine,SessionLocal
     from .migrations import upgrade

@@ -82,7 +82,9 @@ sudo docker compose exec backend python -m app.ops import-menu
 
 This adds the restaurant's menu (292 items in 20 categories, prices in KES including VAT) from
 `backend/app/data/kaffe007_menu.py`. Running it again adds only missing items and never overwrites a price a
-manager changed; add `--update-prices` to reset prices to the file. Items still waiting for a confirmed price are
+manager changed; add `--update-prices` to reset prices to the file. Add `--remove-others` to take every item that is not on the Kaffe 007 menu
+off the menu (for example old test items): unsold items are deleted, and items that appear on old bills are switched off so
+reports keep their names. Items still waiting for a confirmed price are
 listed in `PENDING` in that file. Every branch gets the whole menu; a manager switches items off per branch on the Menu page.
 
 ## 6. Off-site backups
