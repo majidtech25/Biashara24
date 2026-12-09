@@ -40,6 +40,12 @@ MENU += [
     ("Breakfast", KITCHEN, "Chapati", 100),
     ("Breakfast", KITCHEN, "Kaffe Rolex", 350),
     ("Breakfast", KITCHEN, "Plain Omelette", 150),
+    # Prices in this box sit half a row off the names; 8 names and 8 prices, read in order
+    # (the same reading the clearer sundae photo later confirmed). Majid said to use these.
+    ("Breakfast", KITCHEN, "Spanish Omelette", 200),
+    ("Breakfast", KITCHEN, "Samosa (2 pcs)", 200),
+    ("Breakfast", KITCHEN, "Sausages (2 pcs)", 100),
+    ("Breakfast", KITCHEN, "Kebab", 200),
 ]
 
 # ---------------------------------------------------------------- BBQ & grill
@@ -49,6 +55,7 @@ MENU += [
     ("BBQ & Grill", KITCHEN, "Chicken Kebab", 750),
     ("BBQ & Grill", KITCHEN, "Chicken Boneless Tikka", 800),
     ("BBQ & Grill", KITCHEN, "Chicken Choora (Whole)", 2400),
+    ("BBQ & Grill", KITCHEN, "Chicken Mushkaki", 800),  # BBQ sheet sticker; the food booklet prints 600
     ("BBQ & Grill", KITCHEN, "Fish Tikka", 1000),
     ("BBQ & Grill", KITCHEN, "Fish Pilipili", 1000),
     ("BBQ & Grill", KITCHEN, "Fish Fingers", 1000),
@@ -262,10 +269,5 @@ MENU += [
 
 # Not loaded until the restaurant confirms. (name, what the menus show)
 PENDING = [
-    ("Chicken Mushkaki", "BBQ sheet: 800 (handwritten sticker); food booklet: 600"),
     ("Orange Cake 1kg", "No price printed on the birthday cakes list"),
-    ("Spanish Omelette", "Booklet breakfast box: prices sit half a row off the names; 200 by position"),
-    ("Samosa (2 pcs)", "Same breakfast box; 200 by position (could be 100)"),
-    ("Sausages (2 pcs)", "Same breakfast box; 100 by position (could be 200)"),
-    ("Kebab", "Same breakfast box; 200 by position, or no price if the column is shifted"),
 ]

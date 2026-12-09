@@ -32,4 +32,4 @@ def test_import_menu_is_repeatable_and_keeps_manager_changes():
         menu = client.get("/api/menu", headers=waiter_headers(client)).json()
         names = {m["name"] for m in menu}
         assert {"Peri Peri Pizza - Twin", "Caramel Ice Cream - Triple", "KFC Chicken (6 pcs)", "Oreo Cake 1/2kg"} <= names
-        assert "Chicken Mushkaki" not in names
+        assert "Orange Cake 1kg" not in names and "Chicken Mushkaki" in names
