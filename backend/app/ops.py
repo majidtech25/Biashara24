@@ -18,6 +18,17 @@ def copy_database(source, destination):
         if result!="ok": raise ValueError("Database integrity check failed: "+result)
     return {"source":str(source),"destination":str(destination),"seconds":round(time.monotonic()-start,3),"integrity":"ok"}
 
+def import_kaffe_menu(update_prices=False):
+    from .database import engine,SessionLocal
+    from .migrations import upgrade
+    from .data.kaffe007_menu import MENU,PENDING
+    from .services.menu_import import import_menu
+    upgrade(engine)
+    with SessionLocal() as db:
+        result=import_menu(db,MENU,update_prices=update_prices);db.commit()
+    print(f"Menu: {result['created']} added, {result['updated']} prices updated, {result['unchanged']} already there.")
+    print(f"{len(PENDING)} items wait for a confirmed price (see PENDING in app/data/kaffe007_menu.py).")
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="command",required=True)
@@ -25,9 +36,13 @@ def main():
         p=sub.add_parser(name);p.add_argument("source");p.add_argument("destination")
     admin=sub.add_parser("create-admin",help="Create the owner's director account; the director then creates the managers")
     admin.add_argument("--role",choices=("director","manager"),default="director",help="a manager is placed in the first open branch")
+    menu=sub.add_parser("import-menu",help="Load the Kaffe 007 menu (app/data/kaffe007_menu.py); existing items are kept")
+    menu.add_argument("--update-prices",action="store_true",help="also set existing items to the prices in the file")
     args=parser.parse_args()
     if args.command in ("backup","restore"):
         print(copy_database(args.source,args.destination));return
+    if args.command=="import-menu":
+        import_kaffe_menu(args.update_prices);return
     from sqlalchemy import select
     from .database import engine,SessionLocal
     from .migrations import upgrade
