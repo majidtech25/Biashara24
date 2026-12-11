@@ -1,12 +1,11 @@
 import {useEffect,useMemo,useState} from 'react';
 import {TILE_PALETTE} from '../config/tilePalette';
-import {Link} from 'react-router-dom';
-import {Plus,Minus,X,Send,Printer,FilePlus2,List,Eraser,Scissors,NotebookPen,Search,LogOut,UtensilsCrossed,ShoppingBag,ChevronUp,ChevronDown} from 'lucide-react';
+import {Plus,Minus,X,Send,Printer,FilePlus2,List,Eraser,Scissors,NotebookPen,Search,LogOut,UtensilsCrossed,ShoppingBag} from 'lucide-react';
 import {useAuth} from '../auth/AuthContext';
 import {request,http} from '../services/http';
 import {money} from './LiveUI';
-import {useLive} from './WaiterWorkspace';
-import {CustomerBill,usePaybill} from '../components/Paybill';
+import {useLive} from './live';
+import {Sheet,BillList,AllBills,PrintBills,SplitBill,tillDate} from './TillBills';
 import './waiter-till.css';
 
 /*
@@ -17,7 +16,6 @@ import './waiter-till.css';
 
 // Category tile colours, in the order the old till uses them.
 const PALETTE=TILE_PALETTE;
-const today=()=>new Date().toLocaleDateString('en-GB',{timeZone:'Africa/Nairobi'});
 const storageKey=user=>'b360_waiter_till:'+user.id;
 const empty=()=>({billId:null,billNumber:null,tableId:null,tableNumber:null,takeaway:false,customer:'',lines:[],notes:'',key:crypto.randomUUID()});
 
@@ -27,7 +25,7 @@ export default function WaiterTill(){
  const [order,setOrder]=useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey(user)))||empty()}catch{return empty()}});
  const [selected,setSelected]=useState(null),[category,setCategory]=useState(null),[search,setSearch]=useState('');
  const [panel,setPanel]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(null);
- const [keepSignedIn,setKeepSignedIn]=useState(true);
+ const [keepSignedIn,setKeepSignedIn]=useState(true),[splitStart,setSplitStart]=useState(null);
  useEffect(()=>{localStorage.setItem(storageKey(user),JSON.stringify(order))},[order,user]);
  useEffect(()=>{if(message?.type==='ok'){const t=setTimeout(()=>setMessage(null),4000);return()=>clearTimeout(t)}},[message]);
 
@@ -86,7 +84,7 @@ export default function WaiterTill(){
    <div className="till-bill-top">
     <dl className="till-facts">
      <div><dt>Bill #:</dt><dd>{order.billId?order.billNumber:'New'}</dd></div>
-     <div><dt>Bill Date:</dt><dd className="till-date">{today()}</dd></div>
+     <div><dt>Bill Date:</dt><dd className="till-date">{tillDate()}</dd></div>
      <div><dt>Served By:</dt><dd>{user.full_name||user.username}</dd></div>
      <div><dt>Table #:</dt><dd><button type="button" className="till-field-button" disabled={!!order.billId||busy} onClick={()=>setPanel('tables')}>{order.takeaway?'Takeaway':order.tableNumber||(order.billId?openBill?.table_number||'—':'Choose')}</button></dd></div>
     </dl>
@@ -113,10 +111,10 @@ export default function WaiterTill(){
     <button type="button" className="till-send" disabled={busy} onClick={send}><Send/>{busy?'Sending…':'Send Order'}</button>
     <button type="button" onClick={()=>setPanel('print')}><Printer/>View/Print Bills</button>
     <button type="button" disabled={busy} onClick={()=>setPanel('add')}><FilePlus2/>Add to Bill</button>
-    <Link to="/waiter/bills"><List/>View All Bills</Link>
+    <button type="button" onClick={()=>setPanel('all')}><List/>View All Bills</button>
     <button type="button" className="till-clear" disabled={busy} onClick={clear}><Eraser/>Clear Order</button>
     <button type="button" disabled={busy||!!order.billId} onClick={()=>{update({takeaway:!order.takeaway,tableId:null,tableNumber:null})}}>{order.takeaway?<ShoppingBag/>:<UtensilsCrossed/>}{order.takeaway?'Takeaway':'Dine In'}</button>
-    <button type="button" onClick={()=>setPanel('split')}><Scissors/>Split Bill</button>
+    <button type="button" onClick={()=>{setSplitStart(openBill||null);setPanel('split')}}><Scissors/>Split Bill</button>
     <button type="button" disabled={busy} onClick={()=>setPanel('notes')}><NotebookPen/>Chef's Notes</button>
     <button type="button" onClick={()=>{setPanel('search');setCategory(null)}}><Search/>Search By Code</button>
     <button type="button" onClick={logout}><LogOut/>Log Off</button>
@@ -150,7 +148,11 @@ export default function WaiterTill(){
   </Sheet>}
 
   {panel==='print'&&<PrintBills bills={myBills} onClose={()=>setPanel(null)}/>}
-  {panel==='split'&&<SplitBills bills={myBills} onDone={text=>{bills.reload();setPanel(null);setMessage({type:'ok',text})}} onClose={()=>setPanel(null)}/>}
+  {panel==='split'&&<SplitBill bills={myBills} start={splitStart} onDone={text=>{bills.reload();tables.reload();setPanel(null);setMessage({type:'ok',text})}} onClose={()=>setPanel(null)}/>}
+  {panel==='all'&&<AllBills open={bills} onClose={()=>setPanel(null)}
+   onAddItems={b=>{update({billId:b.id,billNumber:b.order_number,tableId:null,tableNumber:null,takeaway:false});setMessage({type:'ok',text:'Tap items to add them to bill '+b.order_number+'.'})}}
+   onSplit={b=>{setSplitStart(b);setPanel('split')}}
+   onDone={text=>{bills.reload();tables.reload();setMessage({type:'ok',text})}}/>}
 
   {panel==='notes'&&<Sheet title="Chef's Notes" onClose={()=>setPanel(null)}>
    <textarea className="till-notes-input" aria-label="Chef's notes" maxLength={1000} value={order.notes} placeholder="For example: no onions, sauce on the side" onChange={e=>update({notes:e.target.value})}/>
@@ -160,63 +162,3 @@ export default function WaiterTill(){
  </div>;
 }
 
-function Sheet({title,onClose,children}){
- useEffect(()=>{const key=e=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[onClose]);
- return <div className="till-sheet-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <div className="till-sheet" role="dialog" aria-modal="true" aria-label={title}>
-   <div className="till-sheet-head"><h2>{title}</h2><button type="button" className="btn" aria-label="Close" onClick={onClose}><X/></button></div>
-   {children}
-  </div>
- </div>;
-}
-
-function BillList({bills,onPick,disabled=()=>false,note=()=>null}){
- if(!bills.length)return <p>You have no open bills.</p>;
- return <div className="till-bill-list">{bills.map(b=><button type="button" key={b.id} disabled={disabled(b)} onClick={()=>onPick(b)}>
-  <strong>{b.order_number}</strong><span>{b.table_number?'Table '+b.table_number:b.order_type==='takeaway'?'Takeaway':'—'}</span><span>{money(b.total)}</span>{note(b)&&<small>{note(b)}</small>}
- </button>)}</div>;
-}
-
-function PrintBills({bills,onClose}){
- const [bill,setBill]=useState(null);
- return <Sheet title={bill?'Bill '+bill.order_number:'View/Print Bills'} onClose={onClose}>
-  {bill?<PrintOne id={bill.id} onBack={()=>setBill(null)}/>:<BillList bills={bills} onPick={setBill}/>}
- </Sheet>;
-}
-function PrintOne({id,onBack}){
- const [bill,setBill]=useState(null),[error,setError]=useState('');
- useEffect(()=>{http.get('/api/orders/'+id).then(setBill).catch(e=>setError(e.message))},[id]);
- const {details}=usePaybill({order_id:id});
- if(error)return <p role="alert">{error}</p>;
- if(!bill)return <p role="status">Loading the bill…</p>;
- return <div className="till-print">
-  <ul className="till-print-lines">{bill.items.filter(i=>i.quantity>0).map(i=><li key={i.id}><span>{i.quantity} × {i.name}</span><strong>{money(i.subtotal)}</strong></li>)}</ul>
-  <p className="till-print-total">Total <strong>{money(bill.total)}</strong></p>
-  {details?.paybill&&<p>Paybill {details.paybill} · Account {details.account}</p>}
-  <div className="till-print-actions"><button type="button" className="btn" onClick={onBack}>Back to bills</button><CustomerBill bill={bill} details={details}/></div>
- </div>;
-}
-
-function SplitBills({bills,onDone,onClose}){
- const [bill,setBill]=useState(null),[moves,setMoves]=useState({}),[customer,setCustomer]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- async function pick(b){setError('');try{setBill(await http.get('/api/orders/'+b.id));setMoves({})}catch(e){setError(e.message)}}
- async function split(){
-  const items=Object.entries(moves).filter(([,q])=>q>0).map(([id,q])=>({order_item_id:Number(id),quantity:q}));
-  if(!items.length){setError('Choose at least one item to move to the new bill.');return}
-  setBusy(true);setError('');
-  try{const r=await http.post('/api/orders/'+bill.id+'/split',{expected_version:bill.version,items,customer:customer.trim()||null});onDone('Bill split · new bill '+(r.new?.order_number||r.order_number||''))}
-  catch(e){setError(e.message)}finally{setBusy(false)}
- }
- return <Sheet title={bill?'Split bill '+bill.order_number:'Split which bill?'} onClose={onClose}>
-  {!bill?<BillList bills={bills} onPick={pick}/>:<>
-   <p>Choose what moves to the new bill.</p>
-   <div className="till-split">{bill.items.filter(i=>i.quantity>0).map(i=>{const q=moves[i.id]||0;return <div key={i.id} className="till-split-row"><span>{i.name} <small>({i.quantity} on bill)</small></span>
-    <button type="button" aria-label={'Move one less '+i.name} disabled={!q} onClick={()=>setMoves({...moves,[i.id]:q-1})}><ChevronDown/></button>
-    <output aria-label={i.name+' to move'}>{q}</output>
-    <button type="button" aria-label={'Move one more '+i.name} disabled={q>=i.quantity} onClick={()=>setMoves({...moves,[i.id]:q+1})}><ChevronUp/></button></div>})}</div>
-   <label className="till-customer">Name on the new bill (optional)<input maxLength={120} value={customer} onChange={e=>setCustomer(e.target.value)}/></label>
-   <div className="till-print-actions"><button type="button" className="btn" onClick={()=>setBill(null)}>Back to bills</button><button type="button" className="btn primary" disabled={busy} onClick={split}>{busy?'Splitting…':'Split bill'}</button></div>
-  </>}
-  {error&&<p role="alert">{error}</p>}
- </Sheet>;
-}

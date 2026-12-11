@@ -59,7 +59,7 @@ describe('live workspaces',()=>{
   expect(screen.queryByText('B-LIVE-1')).not.toBeInTheDocument();
   expect(screen.getByText('Waiting for order data.')).toBeInTheDocument();
  });
- it.each([['/director/overview','Good morning, Director'],['/manager/manager-dashboard','Operations Manager'],['/carwash_manager/wash-overview','Car Wash Manager'],['/store_manager/store-overview','Store & Inventory'],['/cashier/checkout','Cashier Station'],['/waiter/orders','My open bills']])('opens %s',(path,title)=>{open(path);expect(screen.getByRole('heading',{name:title,level:1})).toBeInTheDocument()});
+ it.each([['/director/overview','Good morning, Director'],['/manager/manager-dashboard','Operations Manager'],['/carwash_manager/wash-overview','Car Wash Manager'],['/store_manager/store-overview','Store & Inventory'],['/cashier/checkout','Cashier Station']])('opens %s',(path,title)=>{open(path);expect(screen.getByRole('heading',{name:title,level:1})).toBeInTheDocument()});
  it('displays server revenue and the three director sidebar links',async()=>{open('/director/overview');expect(await screen.findByText('KES 1,734')).toBeInTheDocument();expect(within(screen.getByRole('navigation',{name:'Main navigation'})).getAllByRole('link').map(a=>a.textContent)).toEqual(['Dashboard','Finance','Reports'])});
  it('filters saved inventory',async()=>{open('/store_manager/store-overview');await screen.findByText('Flour',{selector:'td'});fireEvent.change(screen.getByLabelText('Stock status'),{target:{value:'low stock'}});expect(screen.queryByText('Flour',{selector:'td'})).not.toBeInTheDocument();expect(screen.getByText('Tomatoes',{selector:'td'})).toBeInTheDocument()});
  it('creates an ingredient through the correct endpoint and fetches it after remount',async()=>{
@@ -76,15 +76,12 @@ describe('live workspaces',()=>{
  fireEvent.change(screen.getByLabelText('Ingredient name'),{target:{value:'Rice'}});fireEvent.change(screen.getByLabelText('Unit'),{target:{value:'kg'}});fireEvent.click(screen.getByRole('button',{name:'Save record'}));
  await waitFor(()=>expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Duplicate ingredient'));expect(screen.getByLabelText('Ingredient name')).toHaveValue('Rice');
  });
- it('submits a table order from the touch menu',async()=>{
- open('/waiter/new-order');fireEvent.click(await screen.findByRole('button',{name:/Table 1/}));
- fireEvent.click(await screen.findByRole('button',{name:'Add one Tea'}));fireEvent.click(screen.getByRole('button',{name:'Add one Tea'}));
- fireEvent.click(screen.getByRole('button',{name:'Review order'}));fireEvent.click(screen.getByRole('button',{name:'Submit order'}));
- expect(await screen.findByRole('heading',{name:'Bill B-LIVE-2'})).toBeInTheDocument();
- const call=fetchMock.mock.calls.find(([url,opts])=>url.endsWith('/api/orders')&&opts.method==='POST');
- expect(JSON.parse(call[1].body)).toMatchObject({table_id:1,items:[{menu_item_id:1,quantity:2}]});
- expect(call[1].headers['Idempotency-Key']).toBeTruthy();
- expect(localStorage.getItem('b360_waiter_drafts:1:new')).toBeNull();
+ it('sends waiters from the old bill and order pages to the till',async()=>{
+  account.role='waiter';
+  for(const path of ['/waiter/orders','/waiter/bills','/waiter/new-order','/waiter/history','/waiter/notifications']){
+   const view=open(path);expect(await screen.findByRole('region',{name:'Bill'})).toBeInTheDocument();
+   expect(screen.queryByRole('heading',{name:'My open bills'})).not.toBeInTheDocument();view.unmount();
+  }
  });
  it('calculates cash change and submits the reviewed bill version',async()=>{
  open('/cashier/checkout');fireEvent.click(await screen.findByRole('button',{name:/Table 1.*KES 320/}));

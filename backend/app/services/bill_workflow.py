@@ -10,7 +10,7 @@ from ..models.waiter import DiningTable, TableReservation, OrderBatch, BillSubmi
 from ..models.user import now
 from .audit import record
 from .bill_lock import bill, editable, pending, release_table
-from .order_services import new_order_number
+from .order_services import new_order_number, short_order_number
 
 def amount(value):
     return Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -76,6 +76,7 @@ def create(db, user, data, key):
     order = Order(order_number=new_order_number(), waiter_id=user.id, customer=data.customer, notes=data.notes,
                   table_id=table.id if table else None, order_type=data.order_type, version=1, total=0)
     db.add(order); db.flush()
+    order.order_number = short_order_number(order.id)
     if table: db.add(TableReservation(table_id=table.id,order_id=order.id))
     entries = append_lines(db, order, data.items)
     submission = batch(db,order,user,"original",entries,data.notes)
@@ -202,6 +203,7 @@ def split(db, user, identity, data):
                 table_id=order.table_id, order_type=order.order_type, split_from_id=order.id, version=1, total=0,
                 status=order.status, notes=f"Split from {order.order_number}", branch_id=order.branch_id)
     db.add(new); db.flush()
+    new.order_number = short_order_number(new.id)
     entries = []
     for line_id, qty in moving.items():
         line = lines[line_id]

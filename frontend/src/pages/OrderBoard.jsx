@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {useLive,LiveState} from './WaiterWorkspace';
+import {useLive,LiveState} from './live';
 import {useAction,ActionFeedback,PageHeader,Panel,Field,Search,money,Status} from './LiveUI';
 import {http} from '../services/http';
 import WorkspaceDialog from '../components/WorkspaceDialog';

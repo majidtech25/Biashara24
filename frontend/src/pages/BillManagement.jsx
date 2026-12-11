@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {http} from '../services/http';
-import {useLive,LiveState} from './WaiterWorkspace';
+import {useLive,LiveState} from './live';
 import {Panel,Field,money} from './LiveUI';
 import {BillTransfer} from './RestaurantOperations';
 export default function BillManagement({page}){

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ReceiptText,Search,Wallet,Smartphone,RefreshCw,CheckCircle2,Clock3} from 'lucide-react';
 import {useAuth} from '../auth/AuthContext';
-import {useLive,LiveState} from './WaiterWorkspace';
+import {useLive,LiveState} from './live';
 import {money,Field} from './LiveUI';
 import TaxSummary from '../components/TaxSummary';
 import {Receipt} from './LiveOrders';

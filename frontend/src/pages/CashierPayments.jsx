@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ReceiptText,RefreshCw,Download,Search} from 'lucide-react';
-import {useLive,LiveState} from './WaiterWorkspace';
+import {useLive,LiveState} from './live';
 import {useAction,ActionFeedback,Field,money} from './LiveUI';
 import {resourceService as api} from '../services/resourceService';
 import {exportRows} from '../components/WorkspaceDialog';
