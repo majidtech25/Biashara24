@@ -1,6 +1,6 @@
 import json
 from decimal import Decimal, ROUND_HALF_UP
-from sqlalchemy import Numeric, create_engine, event
+from sqlalchemy import Numeric, create_engine, event, make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.types import TypeDecorator
 from .config import get_settings
@@ -45,8 +45,19 @@ def json_dumps(value):
     return json.dumps(value, default=_json_default)
 
 settings = get_settings()
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=connect_args, pool_pre_ping=True, json_serializer=json_dumps)
+def engine_options(url: str) -> dict:
+    if url.startswith("sqlite"):
+        return {"connect_args": {"check_same_thread": False}}
+    options = {"pool_size": settings.db_pool_size, "max_overflow": settings.db_max_overflow,
+               # Hosted poolers close idle connections; recycle before that happens.
+               "pool_recycle": 300}
+    if make_url(url).port == 6543:
+        # Supabase's transaction pooler (port 6543) cannot keep prepared statements between queries.
+        options["connect_args"] = {"prepare_threshold": None}
+    return options
+
+
+engine = create_engine(settings.database_url, pool_pre_ping=True, json_serializer=json_dumps, **engine_options(settings.database_url))
 
 if settings.database_url.startswith("sqlite"):
     @event.listens_for(engine, "connect")

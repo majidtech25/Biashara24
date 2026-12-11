@@ -1,6 +1,29 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import model_validator
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from pydantic import field_validator, model_validator
+
+
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "db", "postgres"}
+
+
+def normalise_database_url(value: str) -> str:
+    """Accept the address exactly as Supabase or Render shows it.
+
+    postgres:// and postgresql:// become postgresql+psycopg:// (the driver this app installs),
+    and a database on another machine gets sslmode=require unless an sslmode is already given.
+    """
+    value = value.strip()
+    for prefix in ("postgres://", "postgresql://"):
+        if value.startswith(prefix):
+            value = "postgresql+psycopg://" + value[len(prefix):]
+    if not value.startswith("postgresql+psycopg://"):
+        return value
+    parts = urlsplit(value)
+    query = dict(parse_qsl(parts.query))
+    if "sslmode" not in query and (parts.hostname or "") not in LOCAL_HOSTS:
+        query["sslmode"] = "require"
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 class Settings(BaseSettings):
@@ -8,6 +31,9 @@ class Settings(BaseSettings):
     business_timezone: str = "Africa/Nairobi"
     app_name: str = "Biashara360 API"
     database_url: str = "sqlite:///./biashara360.db"
+    # Connections kept open to PostgreSQL. Supabase's free pooler allows only a few per project.
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
     secret_key: str = "change-this-secret-in-production"
     access_token_minutes: int = 30
     refresh_token_days: int = 7
@@ -27,6 +53,11 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5500"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    @field_validator("database_url")
+    @classmethod
+    def normalise_database_url(cls, value: str) -> str:
+        return normalise_database_url(value)
+
     @model_validator(mode="after")
     def production_secret(self):
         if self.environment == "production" and (len(self.secret_key) < 32 or self.secret_key in {"change-this-secret-in-production", "replace-with-a-long-random-secret"}):
@@ -40,7 +71,7 @@ class Settings(BaseSettings):
 
     @property
     def origins(self) -> list[str]:
-        return [x.strip() for x in self.allowed_origins.split(",") if x.strip()]
+        return [x.strip().rstrip("/") for x in self.allowed_origins.split(",") if x.strip()]
 
 
 @lru_cache
