@@ -9,7 +9,7 @@ See [Phase 2 waiter workspace setup and verification](PHASE2_HANDOVER.md) for ta
 
 ## Put it on a server
 
-See [DEPLOYMENT.md](DEPLOYMENT.md): Docker Compose with PostgreSQL, automatic HTTPS, daily backups and monitoring.
+See [DEPLOYMENT.md](DEPLOYMENT.md): Docker Compose with PostgreSQL, automatic HTTPS, daily backups and monitoring. For Supabase (database) and Render (API and web app), see [DEPLOY_RENDER_SUPABASE.md](DEPLOY_RENDER_SUPABASE.md).
 
 ## Run locally
 
