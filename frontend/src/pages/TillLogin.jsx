@@ -38,7 +38,7 @@ export default function TillLogin(){
     <button type="button" className="pin-back" aria-label="Delete last digit" disabled={busy||!pin} onClick={()=>setPin(p=>p.slice(0,-1))}><Delete/></button>
     <button type="button" className="pin-enter" disabled={busy} onClick={enter}>{busy?<><LoaderCircle className="spin"/>Checking…</>:'ENTER'}</button>
    </div>
-   <p className="pin-help">Managers and other staff: <Link to="/login">sign in with email</Link>.</p>
+   <p className="pin-help">Managers and other staff: <Link to="/login?staff">sign in with email</Link>.</p>
   </main>
   <footer className="pin-brand">Biashara<span>360</span> POS</footer>
  </div>;

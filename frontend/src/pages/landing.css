@@ -47,11 +47,11 @@
 .lp-till-bill{display:flex;flex-direction:column;gap:12px;padding:16px;background:#f8fafc;border-right:1px solid #edf0f3;border-radius:0 0 0 18px;font-size:13px}
 .lp-till-bill dl{margin:0;display:grid;gap:6px}
 .lp-till-bill dl div{display:flex;justify-content:space-between}
-.lp-till-bill dt{color:#2c4a8a;font-weight:700}
+.lp-till-bill dt{color:#17543b;font-weight:700}
 .lp-till-bill dd{margin:0;font-weight:600}
 .lp-till-bill ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e3e8ee;border-radius:6px}
 .lp-till-bill li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f2f5}
-.lp-till-bill li:first-child{background:linear-gradient(90deg,#1f4fbf,#3b6cf0);color:#fff;border-radius:5px 5px 0 0}
+.lp-till-bill li:first-child{background:#17543b;color:#fff;border-radius:5px 5px 0 0}
 .lp-till-bill li:last-child{border:0}
 .lp-till-total{margin:auto 0 0;display:flex;justify-content:space-between;font-weight:700}
 .lp-till-total b{font-family:Manrope,sans-serif;font-size:17px}
