@@ -1,0 +1,47 @@
+# Keeps the friend's repo (abdulhared/Biashara24) up to date with Majid's
+# working copy (majidtech25/Biashara24). It does nothing in any other repo.
+#
+# Runs every hour and on demand (Actions tab > "Sync from Majid's fork" >
+# Run workflow). It only fast-forwards main: if someone commits straight to
+# abdulhared/Biashara24 main, the sync stops and says so, and nothing is
+# overwritten.
+#
+# One-time setting in abdulhared/Biashara24:
+#   Settings > Actions > General > Workflow permissions > "Read and write permissions".
+name: Sync from Majid's fork
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-majid-fork
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'abdulhared/Biashara24'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fast-forward main from majidtech25/Biashara24
+        run: |
+          git fetch https://github.com/majidtech25/Biashara24.git main:refs/remotes/majid/main
+          if git merge-base --is-ancestor majid/main HEAD; then
+            echo "Already up to date."
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor HEAD majid/main; then
+            echo "::error::main here has commits that are not in majidtech25/Biashara24 main. Open a pull request instead of syncing automatically."
+            exit 1
+          fi
+          git push origin refs/remotes/majid/main:refs/heads/main
+          echo "main now at $(git rev-parse --short majid/main)."
